@@ -350,7 +350,10 @@ function renderTasksModule() { renderTaskList(); renderTaskStats(); renderTaskHi
 /* ========================================================================
    MODULE : HABITUDES
    ======================================================================== */
-function activeHabitsOn(dateStr){ return habitState.habits.filter(h => h.active !== false && h.createdAt <= dateStr); }
+// Mode Lock in : deux listes séparées dans le même état (h.lockin = true pour la liste Lock in)
+function lockinOn(){ return !!(habitState.lockin && habitState.lockin.on); }
+function modeHabits(){ const on = lockinOn(); return habitState.habits.filter(h => !!h.lockin === on); }
+function activeHabitsOn(dateStr){ return modeHabits().filter(h => h.active !== false && h.createdAt <= dateStr); }
 // logs[date][id] : true = fait, "no" = pas fait (dit explicitement), absent = pas rempli
 function habitMark(dateStr, habitId){ const l = habitState.logs[dateStr]; return l ? l[habitId] : undefined; }
 function isChecked(dateStr, habitId){ return habitMark(dateStr, habitId) === true; }
@@ -448,7 +451,9 @@ function addHabit(){
     const name = nameInput.value.trim();
     if (!name) { nameInput.focus(); return; }
     const category = document.getElementById("habitCategorySelect").value;
-    habitState.habits.push({ id:uid(), name, category, createdAt: todayStr(), active:true });
+    const h = { id:uid(), name, category, createdAt: todayStr(), active:true };
+    if (lockinOn()) h.lockin = true;
+    habitState.habits.push(h);
     nameInput.value = "";
     saveHabits();
     renderHabitsModule();
@@ -568,7 +573,7 @@ function closeHabitStats(){ document.getElementById("hs-overlay").hidden = true;
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeHabitStats(); });
 function renderHabitRanking(){
     const t = todayStr(), from = addDays(t, -29);
-    const rows = habitState.habits.filter(h => h.active !== false)
+    const rows = modeHabits().filter(h => h.active !== false)
         .map(h => ({ h, w: habitWindow(h, from, t) }))
         .sort((a, b) => (b.w.rate ?? -1) - (a.w.rate ?? -1));
     document.getElementById("habit-ranking").innerHTML = rows.length ? rows.map(({ h, w }) => `
@@ -614,13 +619,13 @@ function renderHabitList(){
     const container = document.getElementById("habit-list");
     let visible;
     if (currentHabitFilter === "paused") {
-        visible = habitState.habits.filter(h => h.active === false);
+        visible = modeHabits().filter(h => h.active === false);
     } else {
         visible = activeHabitsOn(currentDate);
         if (currentHabitFilter !== "all") visible = visible.filter(h => h.category === currentHabitFilter);
     }
     if (!visible.length) {
-        container.innerHTML = `<div class="empty">${habitState.habits.length ? "Aucune habitude dans cette catégorie." : "Aucune habitude pour le moment.<br>Ajoute ta première habitude."}</div>`;
+        container.innerHTML = `<div class="empty">${modeHabits().length ? "Aucune habitude dans cette catégorie." : lockinOn() ? "Aucune habitude Lock in pour le moment.<br>Ajoute celles qui te font avancer." : "Aucune habitude pour le moment.<br>Ajoute ta première habitude."}</div>`;
         return;
     }
     container.innerHTML = visible.map(h => {
@@ -650,7 +655,7 @@ function renderHabitList(){
     }).join("");
 }
 function renderHabitStats(){
-    const active = habitState.habits.filter(h => h.active !== false);
+    const active = modeHabits().filter(h => h.active !== false);
     document.getElementById("habitTotalCount").textContent = `${active.length} habitude${active.length > 1 ? "s" : ""}`;
     document.getElementById("stat-perfect-streak").textContent = perfectDayStreak();
     document.getElementById("stat-rate-7").textContent = avgRate(7) + "%";
@@ -859,7 +864,8 @@ const MODULE_META = {
     notes: { title:"module.notes", label:"module.notes" },
     sessions: { title:"module.sessions", label:"module.sessions" },
     carnet: { title:"module.carnet.title", label:"module.carnet" },
-    focus: { title:"module.focus", label:"module.focus" }
+    focus: { title:"module.focus", label:"module.focus" },
+    revisions: { title:"module.revisions.title", label:"module.revisions" }
 };
 function switchModule(name){
     if (typeof flushNotes === "function") flushNotes();
@@ -871,6 +877,7 @@ function switchModule(name){
     document.getElementById("module-sessions").hidden = name !== "sessions";
     document.getElementById("module-focus").hidden = name !== "focus";
     document.getElementById("module-carnet").hidden = name !== "carnet";
+    { const rv = document.getElementById("module-revisions"); if (rv) rv.hidden = name !== "revisions"; }
     document.querySelectorAll(".module-btn").forEach(b => b.classList.toggle("active", b.dataset.module === name));
     document.getElementById("page-title").textContent = i18n.t(MODULE_META[name].title);
     { const eb = document.getElementById("eyebrow"), home = document.createElement("a");
@@ -879,6 +886,7 @@ function switchModule(name){
     if (name === "habits") renderHabitsModule();
     if (name === "notes") renderNotesModule();
     if (name === "home" && window.renderHome) window.renderHome();
+    if (name === "revisions" && window.revisionsRender) window.revisionsRender();
     window.scrollTo(0, 0);
 }
 document.querySelectorAll(".module-btn").forEach(b => b.addEventListener("click", () => switchModule(b.dataset.module)));
@@ -892,7 +900,8 @@ function exportData(){
         const focusData = window.focusExportState ? window.focusExportState() : null;
         const carnetData = window.carnetExportState ? window.carnetExportState() : null;
         const islandData = window.islandExportState ? window.islandExportState() : null;
-        const payload = { exportedAt: new Date().toISOString(), tasks, history, habits: habitState, notes: notesState, planner: plannerData, focus: focusData, carnet: carnetData, island: islandData };
+        const revisionsData = window.revisionsExportState ? window.revisionsExportState() : null;
+        const payload = { exportedAt: new Date().toISOString(), tasks, history, habits: habitState, notes: notesState, planner: plannerData, focus: focusData, carnet: carnetData, island: islandData, revisions: revisionsData };
         if (window.Android && typeof window.Android.saveFile === "function") {
             window.Android.saveFile(i18n.t("export.filename", { date: todayStr() }), JSON.stringify(payload, null, 2));
             return;
@@ -927,11 +936,12 @@ document.getElementById("file-import").addEventListener("change", e => {
             if (!okTasks && !okHabits && !okNotes && !okPlanner && !okFocus && !okCarnet && !okIsland) throw new Error("format invalide");
             if (confirm("Remplacer toutes les données actuelles (tâches, habitudes, notes, séances, carnet, focus et île) par celles du fichier importé ?")) {
                 if (okTasks) { tasks = parsed.tasks; history = Array.isArray(parsed.history) ? parsed.history : []; saveTasks(); }
-                if (okHabits) { habitState = parsed.habits; saveHabits(); }
+                if (okHabits) { habitState = parsed.habits; saveHabits(); if (window.lockinApply) window.lockinApply(); }
                 if (okNotes) { notesState = normalizeNotes(parsed.notes); saveNotes(); }
                 if (okPlanner && window.plannerImportState) window.plannerImportState(parsed.planner);
                 if (okFocus && window.focusImportState) window.focusImportState(parsed.focus);
                 if (okCarnet && window.carnetImportState) window.carnetImportState(parsed.carnet);
+                if (parsed.revisions && window.revisionsImport) window.revisionsImport(parsed.revisions);
                 if (okIsland && window.islandImport) window.islandImport(parsed.island, true);
                 renderTasksModule();
                 renderHabitsModule();

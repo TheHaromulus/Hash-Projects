@@ -12,7 +12,9 @@ var view="week";
 var anchor=new Date();
 var editId=null;
 var editEventId=null;
-var weekSpan=1;
+var weekSpan=1, spanPicked=false; try{ var _sp=localStorage.getItem("fonsai_pl_span"); if(_sp) weekSpan=_sp==="h"?"h":(parseInt(_sp,10)||1); }catch(e){}
+function spanDays(){ return weekSpan==="h"?7:7*weekSpan; }
+function hoursOn(){ return !!(window.hpPrefs && window.hpPrefs().revisions); }
 
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} if(window.renderHome) setTimeout(window.renderHome,0); }
 function load(){
@@ -55,6 +57,8 @@ function durLabel(min){
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function byId(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+// temps vraiment travaillé : le focus enregistré s'il y en a, sinon la durée prévue si la séance est validée
+function worked(s){ return s.focusMin>0 ? s.focusMin : (s.status==="done" ? (s.duration||0) : 0); }
 function find(id){ for(var i=0;i<state.sessions.length;i++) if(state.sessions[i].id===id) return state.sessions[i]; return null; }
 
 function complete(id){
@@ -176,6 +180,7 @@ function openEventModal(opts){
   var endDefault = ev ? ev.end : (opts.date||startDefault);
   byId("plEMStart").value = startDefault;
   byId("plEMEnd").value = endDefault;
+  if(byId("plEMTime")){ byId("plEMTime").value = ev && ev.time ? ev.time : (opts.time||""); byId("plEMEndTime").value = ev && ev.endTime ? ev.endTime : ""; }
   updateEMDateBtns();
   byId("plEMDelete").hidden = !ev;
   byId("plEventOverlay").hidden=false;
@@ -207,11 +212,13 @@ byId("plEMForm").addEventListener("submit",function(e){
   var start=byId("plEMStart").value, end=byId("plEMEnd").value||start;
   if(!start) return;
   if(end<start){ var tmp=start; start=end; end=tmp; }
+  var evTime=(byId("plEMTime")&&byId("plEMTime").value)||null, evEnd=evTime?((byId("plEMEndTime").value)||null):null;
   if(editEventId){
     var ev=findEvent(editEventId);
-    ev.title=title; ev.start=start; ev.end=end;
+    ev.title=title; ev.start=start; ev.end=end; ev.time=evTime; ev.endTime=evEnd;
   }else{
-    state.events.push({ id:uid(), title:title, start:start, end:end });
+    var ne={ id:uid(), title:title, start:start, end:end }; if(evTime){ ne.time=evTime; ne.endTime=evEnd; }
+    state.events.push(ne);
   }
   save(); closeEventModal(); renderWeek();
 });
@@ -228,16 +235,20 @@ function sessionCard(s){
   el.className="sess"+(s.status==="done"?" done":"")+(s.kind==="pause"?" pause":"");
   var sc = s.kind!=="pause" && window.hpSubjectColor ? window.hpSubjectColor(s.name) : null;
   if(sc) el.style.borderLeftColor = sc;
-  var meta = (s.time?esc(s.time)+" · ":"") + durLabel(s.duration);
+  var meta = (s.time?esc(s.time)+" · ":"") + (s.focusMin ? durLabel(s.focusMin)+" / "+durLabel(s.duration) : durLabel(s.duration));
+  var prog = s.focusMin ? '<div class="fprog" title="'+durLabel(s.focusMin)+' de focus sur '+durLabel(s.duration)+' prévues"><i style="width:'+Math.min(100, Math.round(100*s.focusMin/(s.duration||1)))+'%"></i></div>' : '';
+  var canFocus = s.status!=="done" && s.kind!=="pause" && window.focusFromSession;
   el.innerHTML =
     '<div class="name">'+esc(s.name)+'</div>'+
-    '<div class="meta"><span>'+meta+'</span></div>'+
+    '<div class="meta"><span>'+meta+'</span></div>'+prog+
     '<div class="acts">'+
+      (canFocus?'<button class="fo-go" title="Lancer le focus sur cette séance" aria-label="Lancer le focus">▶</button>':'')+
       '<button class="ok" title="Valider">'+(s.status==="done"?"↺":"✓")+'</button>'+
       '<button class="ed" title="Modifier">✎</button>'+
       '<button class="rm" title="Supprimer">✕</button>'+
     '</div>';
-  var b=el.querySelectorAll("button");
+  if(canFocus){ var go=el.querySelector(".fo-go"); go.onclick=function(){ window.focusFromSession(s.id); }; }
+  var b=el.querySelectorAll("button:not(.fo-go)");
   b[0].onclick=function(){ s.status==="done"?uncomplete(s.id):complete(s.id); };
   b[1].onclick=function(){ openModal({id:s.id}); };
   b[2].onclick=function(){ remove(s.id); };
@@ -361,8 +372,9 @@ function eventsForWeek(mon){
   });
   return items;
 }
-function buildEventsRow(mon){
+function buildEventsRow(mon, allDayOnly){
   var items=eventsForWeek(mon);
+  if(allDayOnly) items=items.filter(function(it){ return !it.ev.time; });
   if(!items.length) return null;
   var maxLane=0;
   items.forEach(function(it){ if(it.lane>maxLane) maxLane=it.lane; });
@@ -374,7 +386,7 @@ function buildEventsRow(mon){
     bar.className="event-bar";
     bar.style.gridColumn=(it.startCol+1)+" / span "+it.span;
     bar.style.gridRow=(it.lane+1);
-    bar.textContent=it.ev.title;
+    bar.textContent=(it.ev.time?it.ev.time+" · ":"")+it.ev.title;
     bar.title=it.ev.title;
     bar.onclick=function(){ openEventModal({id:it.ev.id}); };
     row.appendChild(bar);
@@ -393,8 +405,9 @@ function buildDayCell(mon, i, todayStr, agg){
   list.forEach(function(s){
     if(s.kind==="pause") return;
     dayMin+=s.duration; agg.planned+=s.duration; agg.count++;
-    if(s.status==="done") agg.done+=s.duration;
-    agg.bySubject[s.name]=(agg.bySubject[s.name]||0)+s.duration;
+    agg.done+=worked(s);
+    var subj=String(s.name||"").split(/\s+[—–-]\s+|\s*:\s*|\s*\(/)[0].trim()||s.name;
+    agg.bySubject[subj]=(agg.bySubject[subj]||0)+s.duration;
   });
 
   col.innerHTML='<h3>'+DAYS[i]+'</h3><div class="num">'+d.getDate()+'</div>'+
@@ -420,13 +433,82 @@ function buildDayCell(mon, i, todayStr, agg){
   col.appendChild(dayTaskAddControl(ds));
   return col;
 }
+
+/* ---------- grille horaire (mode Révisions) : séances et events à l'heure, comme un agenda ---------- */
+var HG_START=7, HG_END=24, HG_ROW=46;
+function hgColor(s){ return (window.hpSubjectColor && window.hpSubjectColor(s.name)) || (window.revisionsSubjectColor && window.revisionsSubjectColor(s.name)) || "var(--accent)"; }
+function hgLanes(items){
+  items.sort(function(a,b){ return a.a-b.a || b.b-a.b; });
+  var cl=[], end=-1, act=[];
+  function flush(){ var n=0; cl.forEach(function(e){ n=Math.max(n,e.lane+1); }); cl.forEach(function(e){ e.n=n; }); cl=[]; }
+  items.forEach(function(e){ if(e.a>=end && cl.length) flush(); act=act.filter(function(x){ return x.b>e.a; });
+    var used=act.map(function(x){ return x.lane; }), l=0; while(used.indexOf(l)>=0) l++; e.lane=l; act.push(e); cl.push(e); end=Math.max(end,e.b); });
+  if(cl.length) flush(); return items;
+}
+function buildHourGrid(mon, todayStr, agg){
+  var wrap=document.createElement("div"); wrap.className="hgrid";
+  var nowD=new Date(), nowH=nowD.getHours()+nowD.getMinutes()/60;
+  var head='<div class="hg-corner"></div>';
+  var days=[]; for(var i=0;i<7;i++){ days.push(addDays(mon,i)); }
+  days.forEach(function(d,i){ var ds=ymd(d);
+    var loose=state.sessions.filter(function(s){ return s.date===ds && !s.time && s.status!=="todo" && s.kind!=="pause"; });
+    head+='<div class="hg-head'+(ds===todayStr?" today":"")+'"><span>'+DAYS[i]+'</span><b>'+d.getDate()+'</b>'+
+      loose.map(function(s){ return '<button type="button" class="hg-loose" data-sid="'+s.id+'" style="--c:'+hgColor(s)+'">'+esc(s.name)+'</button>'; }).join("")+'</div>'; });
+  var body='';
+  for(var h=HG_START; h<HG_END; h++){
+    body+='<div class="hg-hour"><span>'+h+'h</span></div>';
+    days.forEach(function(d){ body+='<div class="hg-cell" data-d="'+ymd(d)+'" data-h="'+h+'"></div>'; });
+  }
+  var layer='';
+  days.forEach(function(d,i){ var ds=ymd(d), items=[];
+    state.sessions.forEach(function(s){ if(s.date!==ds || !s.time || s.status==="todo") return;
+      var a=tMin(s.time)/60; items.push({ a:a, b:a+(s.duration||60)/60, s:s });
+      if(s.kind!=="pause"){ agg.planned+=s.duration; agg.count++; agg.done+=worked(s);
+        var subj=String(s.name||"").split(/\s+[—–-]\s+|\s*:\s*|\s*\(/)[0].trim()||s.name; agg.bySubject[subj]=(agg.bySubject[subj]||0)+s.duration; } });
+    (state.events||[]).forEach(function(ev){ if(!ev.time || ds<ev.start || ds>ev.end) return;
+      var a=tMin(ev.time)/60, b=ev.endTime?tMin(ev.endTime)/60:a+1; if(b<=a) b=a+1; items.push({ a:a, b:b, ev:ev }); });
+    hgLanes(items).forEach(function(it){
+      var A=Math.max(HG_START,it.a), B=Math.min(HG_END,it.b); if(B<=A) return;
+      var w=100/7/it.n, left=i*100/7+it.lane*w, top=(A-HG_START)*HG_ROW, ht=Math.max(20,(B-A)*HG_ROW-3), short=(B-A)<=1;
+      if(it.ev){
+        layer+='<button type="button" class="hg-ev'+(short?" short":"")+'" data-eid="'+it.ev.id+'" style="left:calc('+left+'% + 2px);width:calc('+w+'% - 4px);top:'+top+'px;height:'+ht+'px"><b>'+esc(it.ev.title)+'</b><small>'+esc(it.ev.time)+(it.ev.endTime?" – "+esc(it.ev.endTime):"")+'</small></button>';
+      }else{ var s=it.s, done=s.status==="done";
+        layer+='<div class="hg-s'+(done?" done":"")+(short?" short":"")+(s.kind==="pause"?" pause":"")+'" data-sid="'+s.id+'" style="--c:'+hgColor(s)+';left:calc('+left+'% + 2px);width:calc('+w+'% - 4px);top:'+top+'px;height:'+ht+'px" title="'+esc(s.name)+'">'+
+          '<b>'+(done?"✓ ":"")+esc(s.name)+'</b><small>'+esc(s.time)+" · "+durLabel(s.duration)+'</small>'+
+          '<span class="hg-acts">'+(!done && s.kind!=="pause" && window.focusFromSession?'<button type="button" class="hg-go" data-go="'+s.id+'" title="Lancer le focus" aria-label="Lancer le focus">▶</button>':'')+
+          '<button type="button" class="hg-ok" data-ok="'+s.id+'" title="'+(done?"Remettre à faire":"Valider")+'" aria-label="'+(done?"Remettre à faire":"Valider")+'">'+(done?"↺":"✓")+'</button></span></div>';
+      } });
+    if(ds===todayStr && nowH>=HG_START && nowH<HG_END) layer+='<div class="hg-now" style="left:'+(i*100/7)+'%;width:'+(100/7)+'%;top:'+((nowH-HG_START)*HG_ROW)+'px"></div>';
+  });
+  wrap.innerHTML='<div class="hg-top">'+head+'</div><div class="hg-body">'+body+'<div class="hg-layer">'+layer+'</div></div>';
+  wrap.addEventListener("click",function(e){
+    var t=e.target.closest("[data-go],[data-ok],[data-sid],[data-eid],.hg-cell"); if(!t) return;
+    if(t.dataset.go){ window.focusFromSession(t.dataset.go); return; }
+    if(t.dataset.ok){ var s=find(t.dataset.ok); if(s){ s.status==="done"?uncomplete(s.id):complete(s.id); } return; }
+    if(t.dataset.sid){ openModal({id:t.dataset.sid}); return; }
+    if(t.dataset.eid){ openEventModal({id:t.dataset.eid}); return; }
+    var half=(e.offsetY>t.clientHeight/2)?":30":":00";
+    openModal({date:t.dataset.d, time:String(t.dataset.h).padStart(2,"0")+half});
+  });
+  setTimeout(function(){ var b=wrap.querySelector(".hg-body"); if(b && !b.dataset.sc){ b.dataset.sc=1; b.scrollTop=Math.max(0,(Math.min(nowH,20)-HG_START-1)*HG_ROW); } },0);
+  return wrap;
+}
 function renderWeek(){
   var mon0=mondayOf(anchor);
   var todayStr=ymd(new Date());
   var agg={ planned:0, done:0, count:0, bySubject:{} };
 
   var grid=byId("plWeekGrid"); grid.innerHTML="";
-  for(var w=0; w<weekSpan; w++){
+  if(weekSpan==="h" && !hoursOn()) weekSpan=1;
+  if(hoursOn()) weekSpan="h";
+  var stg=byId("plSpanToggle"); if(stg) stg.hidden=hoursOn();
+  var hb=byId("plSpanH"); if(hb) hb.hidden=!hoursOn();
+  Array.prototype.forEach.call(document.querySelectorAll("#plSpanToggle button"),function(x){ x.classList.toggle("on", String(x.dataset.span)===String(weekSpan)); });
+  if(weekSpan==="h"){
+    var evRowH=buildEventsRow(mon0, true); if(evRowH) grid.appendChild(evRowH);
+    grid.appendChild(buildHourGrid(mon0, todayStr, agg));
+  }
+  for(var w=0; w<(weekSpan==="h"?0:weekSpan); w++){
     var mon=addDays(mon0, 7*w);
     var sun=addDays(mon,6);
     var block=document.createElement("div");
@@ -450,7 +532,7 @@ function renderWeek(){
     grid.appendChild(block);
   }
 
-  if(weekSpan===1){
+  if(weekSpan===1||weekSpan==="h"){
     var sun0=addDays(mon0,6);
     byId("plWLabel").textContent="Semaine "+isoWeek(mon0);
     byId("plWSub").textContent=mon0.getDate()+" "+MONTHS[mon0.getMonth()]+" – "+sun0.getDate()+" "+MONTHS[sun0.getMonth()]+" "+sun0.getFullYear();
@@ -510,10 +592,11 @@ function renderDone(){
   var total=0, weekMin=0, mon=ymd(mondayOf(new Date())), sun=ymd(addDays(mondayOf(new Date()),6));
   var weeks={};
   list.forEach(function(s){
-    total+=s.duration;
+    var w=worked(s);
+    total+=w;
     var d=s.doneAt||s.date;
-    if(d>=mon && d<=sun) weekMin+=s.duration;
-    if(d){ var wk=ymd(mondayOf(parseYmd(d))); weeks[wk]=(weeks[wk]||0)+s.duration; }
+    if(d>=mon && d<=sun) weekMin+=w;
+    if(d){ var wk=ymd(mondayOf(parseYmd(d))); weeks[wk]=(weeks[wk]||0)+w; }
   });
   byId("plDTotal").innerHTML=hrs(total)+'<small>h</small>';
   byId("plDWeek").innerHTML=hrs(weekMin)+'<small>h</small>';
@@ -548,7 +631,7 @@ function renderDone(){
   });
   order.forEach(function(d){
     var g=document.createElement("div"); g.className="histgroup";
-    var min=0; groups[d].forEach(function(s){ min+=s.duration; });
+    var min=0; groups[d].forEach(function(s){ min+=worked(s); });
     var head=(d==="?")?"Sans date":longDate(parseYmd(d));
     g.innerHTML='<div class="gh"><b>'+head+'</b><span>'+groups[d].length+' séance'+(groups[d].length>1?"s":"")+' · '+hrs(min)+' h</span></div>';
     groups[d].forEach(function(s){
@@ -583,18 +666,21 @@ Array.prototype.forEach.call(document.querySelectorAll("#module-sessions .tabs b
     render();
   };
 });
-byId("plPrevW").onclick=function(){ anchor=addDays(mondayOf(anchor),-7*weekSpan); renderWeek(); };
-byId("plNextW").onclick=function(){ anchor=addDays(mondayOf(anchor),7*weekSpan); renderWeek(); };
+byId("plPrevW").onclick=function(){ anchor=addDays(mondayOf(anchor),-spanDays()); renderWeek(); };
+byId("plNextW").onclick=function(){ anchor=addDays(mondayOf(anchor),spanDays()); renderWeek(); };
 byId("plTodayBtn").onclick=function(){ anchor=new Date(); renderWeek(); };
 Array.prototype.forEach.call(document.querySelectorAll("#plSpanToggle button"),function(b){
   b.onclick=function(){
-    weekSpan=parseInt(b.dataset.span,10)||1;
+    weekSpan=b.dataset.span==="h"?"h":(parseInt(b.dataset.span,10)||1);
+    spanPicked=true;
+    try{ localStorage.setItem("fonsai_pl_span", String(weekSpan)); }catch(e){}
     Array.prototype.forEach.call(document.querySelectorAll("#plSpanToggle button"),function(x){ x.classList.toggle("on", x===b); });
     renderWeek();
   };
 });
 
 /* ---------- hooks pour l'export/import unifié de Fonsai ---------- */
+window.plannerRender = function(){ render(); };
 window.plannerExportState = function(){ return { sessions: state.sessions, events: state.events }; };
 window.plannerImportState = function(d){
   if(d && Array.isArray(d.sessions)){ state.sessions=d.sessions; }
@@ -618,6 +704,16 @@ window.plannerAddSessions = function(list){
   if(added){ save(); render(); }
   return { added:added, skipped:skipped };
 };
+window.plannerReplaceGenerated = function(tag, fromDate, list){
+  var removed=0, kept=[];
+  state.sessions.forEach(function(s){ if(s.gen===tag && s.status!=="done" && s.date>=fromDate){ removed++; } else kept.push(s); });
+  state.sessions=kept;
+  list.forEach(function(it, i){ state.sessions.push({ id:uid(), name:it.name, date:it.date, time:it.time||null, duration:it.duration, status:"planned", doneAt:null, created:Date.now()+i, gen:tag }); });
+  save(); render();
+  return { added:list.length, removed:removed };
+};
+window.plannerComplete = function(id){ var s=find(id); if(s && s.status!=="done") complete(id); };
+window.plannerAddFocus = function(id, min){ var s=find(id); if(!s || !(min>0)) return; s.focusMin=(s.focusMin||0)+min; save(); try{ render(); }catch(e){} };
 window.plannerToggleDone = function(id){ var s=find(id); if(!s) return; if(s.status==="done") uncomplete(id); else complete(id); };
 
 (function init(){

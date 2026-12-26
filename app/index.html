@@ -19,6 +19,11 @@
 <body>
 
 <div class="app">
+    <div class="lockin-bar" id="lockinBar" hidden>
+        <span class="lockin-tag">Locked in</span>
+        <span class="lockin-streak" id="lockinStreak"></span>
+        <button type="button" class="lockin-off" id="lockinOff">Quitter</button>
+    </div>
     <header>
         <div>
             <div class="eyebrow" id="eyebrow"><a class="eyebrow-home" href="/?accueil" title="Retour au site">Fonsai</a> / Accueil</div>
@@ -26,6 +31,7 @@
         </div>
         <div class="head-actions">
             <div class="date" id="date"></div>
+            <button class="lock-btn lockin-btn" id="lockinBtn" type="button" aria-pressed="false" title="Activer le mode Lock in">Lock in</button>
             <button class="lock-btn" id="themeBtn" onclick="cycleTheme()">Thème : auto</button>
             <button class="lock-btn" id="pzBtn" type="button" data-i18n="header.customize">Personnaliser</button>
         </div>
@@ -40,8 +46,12 @@
             <button class="module-btn" data-module="sessions" title="Séances" aria-label="Séances" data-i18n-title="module.sessions" data-i18n-aria="module.sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="lbl" data-i18n="module.sessions">Séances</span></button>
             <button class="module-btn" data-module="carnet" title="Carnet" aria-label="Carnet" data-i18n-title="module.carnet" data-i18n-aria="module.carnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20V11M12 20V4.5M18.5 20v-6.5"/></svg><span class="lbl" data-i18n="module.carnet">Carnet</span></button>
             <button class="module-btn" data-module="focus" title="Focus" aria-label="Focus" data-i18n-title="module.focus" data-i18n-aria="module.focus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.5 2M10 2.5h4"/></svg><span class="lbl" data-i18n="module.focus">Focus</span></button>
+            <button class="module-btn" data-module="revisions" title="Révisions" aria-label="Révisions" data-i18n-title="module.revisions" data-i18n-aria="module.revisions" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c2.7-1.3 5.3-1.3 8 0v13c-2.7-1.3-5.3-1.3-8 0z"/><path d="M12 6.5c2.7-1.3 5.3-1.3 8 0v13c-2.7-1.3-5.3-1.3-8 0z"/></svg><span class="lbl" data-i18n="module.revisions">Révisions</span></button>
         </div>
     </nav>
+
+    <!-- ===================== MODULE : RÉVISIONS (perso) ===================== -->
+    <div id="module-revisions" hidden><div id="rv-root"></div></div>
 
     <!-- ===================== MODULE : TÂCHES ===================== -->
     <!-- ===================== MODULE : ACCUEIL ===================== -->
@@ -277,6 +287,9 @@
                         <span class="fo-dur"><input type="number" id="fo-h" min="0" max="12" value="2" aria-label="Heures"> h
                         <input type="number" id="fo-m" min="0" max="59" step="5" value="0" aria-label="Minutes"> min</span>
                     </label>
+                    <label>Séance liée
+                        <select id="fo-sess" aria-label="Séance à lier au focus"><option value="">Aucune</option></select>
+                    </label>
                     <label>Rythme
                         <select id="fo-r">
                             <option value="mine" id="fo-mine">Mes réglages</option>
@@ -289,6 +302,7 @@
                 </form>
                 <div class="fo-preview" id="fo-preview"></div>
                 <div class="fo-active" id="fo-active" hidden>
+                    <div class="fo-link" id="fo-link" hidden></div>
                     <div class="fo-timeline" id="fo-timeline"></div>
                     <div class="fo-planmeta">
                         <span id="fo-step"></span>
@@ -320,7 +334,8 @@
                 <button type="button" class="fo-btn primary" id="fo-start">Démarrer</button>
                 <button type="button" class="fo-btn" id="fo-skip" title="Passer (S)">Passer</button>
             </div>
-            <div class="fo-keys"><kbd>Espace</kbd> démarrer/pause · <kbd>R</kbd> réinitialiser · <kbd>S</kbd> passer</div>
+            <button type="button" class="fo-widget" id="fo-widget" title="Chrono flottant, toujours au-dessus des autres fenêtres (W)">⧉ Widget flottant</button>
+            <div class="fo-keys"><kbd>Espace</kbd> démarrer/pause · <kbd>R</kbd> réinitialiser · <kbd>S</kbd> passer · <kbd>W</kbd> widget</div>
         </main>
 
         <aside class="panel">
@@ -382,6 +397,7 @@
                 <div class="span-toggle" id="plSpanToggle">
                     <button class="on" data-span="1">1 sem.</button>
                     <button data-span="4">4 sem.</button>
+                    <button data-span="h" id="plSpanH" hidden>Heures</button>
                 </div>
                 <button class="ghost" id="plAddEventBtn">+ Event</button>
                 <button class="ghost" id="plTodayBtn">Aujourd'hui</button>
@@ -446,11 +462,12 @@
             <div class="pl-modal">
                 <h2 id="plEMTitle">Nouvel event</h2>
                 <form id="plEMForm">
-                    <div class="f"><label>Titre</label><input type="text" id="plEMName" required placeholder="Semaine d'examens, voyage…"></div>
+                    <div class="f"><label>Titre</label><input type="text" id="plEMName" required placeholder="Semaine d'examens, cours de conduite…"></div>
                     <div class="f f2">
                         <div><label>Début</label><button type="button" class="date-trigger" id="plEMStartBtn"></button><input type="hidden" id="plEMStart"></div>
                         <div><label>Fin</label><button type="button" class="date-trigger" id="plEMEndBtn"></button><input type="hidden" id="plEMEnd"></div>
                     </div>
+                    <div class="f f2"><div><label>Heure de début <small>(facultatif)</small></label><input type="time" id="plEMTime" step="900"></div><div><label>Heure de fin</label><input type="time" id="plEMEndTime" step="900"></div></div>
                     <div class="mbtns">
                         <button class="save" type="submit">Enregistrer</button>
                         <button class="cancel" type="button" id="plEMCancel">Annuler</button>
@@ -474,6 +491,20 @@
             <button onclick="document.getElementById('file-import').click()">Importer</button>
         </div>
         <input type="file" id="file-import" accept="application/json" hidden>
+    </div>
+
+    <footer class="ver-foot">
+        <button type="button" class="ver-btn" id="ver-btn"><span id="ver-num">Fonsai</span> · Quoi de neuf<i class="ver-dot" id="ver-dot" hidden></i></button>
+    </footer>
+</div>
+
+<div class="hp-overlay" id="ver-overlay" hidden>
+    <div class="hp-modal" role="dialog" aria-modal="true" aria-labelledby="ver-title" style="max-width:480px">
+        <div class="hp-head">
+            <h2 id="ver-title">Quoi de neuf</h2>
+            <button type="button" class="hp-x" id="ver-close" aria-label="Fermer">×</button>
+        </div>
+        <div id="ver-body"></div>
     </div>
 </div>
 
@@ -556,11 +587,15 @@
 <script src="/app/js/personnaliser.js"></script>
 <script src="/app/js/seances.js"></script>
 <script src="/app/js/focus.js"></script>
+<script src="/app/js/widget.js"></script>
 <script src="/app/js/carnet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="/app/js/ile.js"></script>
 <script src="/app/js/accueil.js"></script>
+<script src="/app/js/revisions.js"></script>
+<script src="/app/js/lockin.js"></script>
+<script src="/app/js/version.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
 <script src="/app/js/synchro.js"></script>
 <script>
