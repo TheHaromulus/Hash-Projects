@@ -151,15 +151,15 @@ TP du jeudi : mesurer λ avec la cuve à ondes, incertitude-type sur 10 mesures.
 
   /* ---------- île : bien remplie, pour donner envie ---------- */
   const island = {
-    N: 9, bricks: 340, earned: 9200, light: "auto",
+    N: 7, bricks: 340, earned: 11310, light: "auto",
     tiles: {
-      "1,1": { id: "pagode", r: 0 }, "7,1": { id: "chateau", r: 3 }, "4,1": { id: "torii", r: 0 },
-      "1,4": { id: "the", r: 1 }, "7,4": { id: "sanctuaire", r: 3 }, "1,7": { id: "minka", r: 1 },
-      "7,7": { id: "bouddha", r: 2 }, "4,7": { id: "cloche", r: 0 }, "2,2": { id: "cerisier", r: 0 },
-      "6,2": { id: "cerisier", r: 0 }, "2,6": { id: "pin", r: 0 }, "6,6": { id: "cerisier", r: 0 },
-      "0,0": { id: "bambou", r: 0 }, "8,0": { id: "bambou", r: 0 }, "0,8": { id: "bambou", r: 0 },
-      "8,8": { id: "pin", r: 0 }, "3,3": { id: "lanterne", r: 0 }, "5,5": { id: "lanterne", r: 0 },
-      "2,4": { id: "karesansui", r: 0 }, "6,4": { id: "potager", r: 0 }, "0,4": { id: "pin", r: 0 },
+      "0,4": { id: "sanctuaire", r: 1 }, "2,4": { id: "torii", r: 1 }, "0,1": { id: "pagode", r: 1 }, "6,1": { id: "chateau", r: 0 },
+      "0,6": { id: "bouddha", r: 1 }, "5,3": { id: "the", r: 0 }, "5,5": { id: "minka", r: 0 }, "4,1": { id: "cloche", r: 0 },
+      "4,6": { id: "karesansui", r: 0 }, "6,4": { id: "potager", r: 0 },
+      "3,2": { id: "cerisier", r: 0 }, "1,6": { id: "cerisier", r: 0 }, "5,0": { id: "cerisier", r: 0 },
+      "3,0": { id: "pin", r: 0 }, "0,3": { id: "pin", r: 0 }, "6,2": { id: "pin", r: 0 },
+      "0,0": { id: "bambou", r: 0 }, "6,0": { id: "bambou", r: 0 }, "0,5": { id: "bambou", r: 0 },
+      "4,5": { id: "lanterne", r: 0 }, "1,3": { id: "lanterne", r: 0 },
     },
   };
 

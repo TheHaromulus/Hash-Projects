@@ -1,6 +1,6 @@
 # Kit de marque Fonsai
 
-**Fonsai, make focus addictive.**
+**Fonsai, visualise your focus.**
 
 Tout ce qu'il faut pour parler de Fonsai, le présenter et le montrer : logos, couleurs, textes, visuels pour les réseaux et documents.
 Commence par **`06-documents/livret-fonsai.pdf`** : il raconte Fonsai en 13 pages, du problème à la suite. Le **guide de marque** (`guide-de-marque-fonsai.pdf`) détaille ensuite les règles.
@@ -22,7 +22,7 @@ Commence par **`06-documents/livret-fonsai.pdf`** : il raconte Fonsai en 13 page
 ## L'essentiel en 30 secondes
 
 - **Nom** : Fonsai (une majuscule, sans accent). Focus + bonsaï.
-- **Signature** : *Make focus addictive.* (toujours en anglais, avec le point)
+- **Signature** : *Visualise your focus.* (toujours en anglais, avec le point)
 - **Logo** : une île flottante sous un soleil levant.
 - **Couleurs** : Vert Fonsai `#1E3A2B`, Crème `#F4EFE6`, Soleil `#E2553B`. Le vert domine, le rouge ponctue.
 - **Police** : Inter.

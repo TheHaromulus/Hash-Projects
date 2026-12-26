@@ -9,6 +9,11 @@
 (function(){
 "use strict";
 var VERSIONS = [
+    { v:"2.8", date:"2026-12-26", title:"Nouvelle île", items:[
+        "L'île 3D est redessinée : rivière courbe, herbe au vent, mer de nuages, sentiers qui relient tes bâtiments.",
+        "Les bâtiments ont plus de détails, et l'île s'éclaire la nuit.",
+        "« Voir de près » : approche-toi d'un bâtiment en cliquant dessus.",
+        "Tes constructions et tes briques ne changent pas." ] },
     { v:"2.7.1", date:"2026-12-22", title:"Planning à l'heure par défaut", items:[
         "Avec le module Révisions, les jours de Séances sont détaillés heure par heure (la vue Heures remplace la vue 1 / 4 semaines).",
         "Les séances de révision générées évitent maintenant les events qui ont une heure (cours de conduite, soirées…)." ] },

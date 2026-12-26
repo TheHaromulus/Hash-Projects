@@ -9,7 +9,7 @@ Fonsai
 Productivité / Éducation
 
 ## Sous-titre (30 caractères)
-`Make focus addictive`
+`Visualise your focus`
 
 ## Description courte (80 caractères)
 `L'app des étudiants où chaque minute de focus fait pousser ton île zen.`
@@ -19,7 +19,7 @@ Productivité / Éducation
 
 ## Description de store
 
-**Fonsai, make focus addictive.**
+**Fonsai, visualise your focus.**
 
 Fonsai réunit tout ton semestre dans une seule app, et te donne une raison d'y revenir chaque jour.
 

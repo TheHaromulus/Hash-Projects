@@ -4,9 +4,9 @@ Toutes les façons de présenter Fonsai, de la plus courte à la plus longue. Co
 
 ## La signature
 
-> **Fonsai, make focus addictive.**
+> **Fonsai, visualise your focus.**
 
-Toujours en anglais, toujours avec le point final. En français, quand il faut l'expliquer : *« rendre la concentration addictive »*.
+Toujours en anglais, toujours avec le point final. En français, quand il faut l'expliquer : *« rendre la concentration visible »*.
 
 ## En 5 mots
 
@@ -32,7 +32,7 @@ Toujours en anglais, toujours avec le point final. En français, quand il faut l
 >
 > **La solution.** Fonsai réunit en une seule app tout ce dont un étudiant a besoin pour son semestre : la journée en un coup d'œil, les tâches, les habitudes, les notes, le planning des séances, le carnet de notes avec la moyenne pondérée, et un minuteur de focus.
 >
-> **Ce qui le rend unique.** Fonsai rend la concentration addictive. Chaque minute de focus rapporte une brique ; enchaîner les jours multiplie les gains (jusqu'à ×1,5). Ces briques servent à construire une île zen en 3D : bambous, cerisiers, torii, maison de thé, pagode… 14 éléments à débloquer, une île qui s'agrandit de 6×6 à 9×9 cases. L'envie de voir son île grandir devient une raison de se remettre au travail.
+> **Ce qui le rend unique.** Fonsai rend la concentration visible. Chaque minute de focus rapporte une brique ; enchaîner les jours multiplie les gains (jusqu'à ×1,5). Ces briques servent à construire une île zen en 3D : bambous, cerisiers, torii, maison de thé, pagode… 14 éléments à débloquer, une île qui s'agrandit de 6×6 à 9×9 cases. L'envie de voir son île grandir devient une raison de se remettre au travail.
 >
 > **En pratique.** Gratuit, sans installation obligatoire, utilisable hors ligne. Les données restent sur l'appareil ; un compte facultatif permet de les synchroniser entre ordinateur et téléphone.
 

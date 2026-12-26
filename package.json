@@ -1,8 +1,8 @@
 {
   "name": "fonsai",
-  "version": "2.7.1",
+  "version": "2.8",
   "private": true,
-  "description": "Fonsai, make focus addictive.",
+  "description": "Fonsai, visualise your focus.",
   "type": "module",
   "scripts": {
     "dev": "vite",
