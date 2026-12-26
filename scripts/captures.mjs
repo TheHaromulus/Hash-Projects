@@ -32,7 +32,9 @@ const SHOTS = [
   { name: "sessions-light", module: "sessions" },
   { name: "carnet-light", module: "carnet" },
   { name: "focus-light", module: "focus", wait: 3500 },
-  { name: "island-editor", module: "focus", island: true, wait: 4500 },
+  // l'île seule, plein cadre : accueil du site, page 404, presse, image de partage et kit de marque (à refaire avant « og »)
+  { name: "island", module: "focus", island: true, solo: true, viewport: { width: 1000, height: 800, deviceScaleFactor: 1.6 }, wait: 16000 },
+  { name: "island-editor", module: "focus", island: true, wait: 16000 },
   { name: "phone-home", module: "home", viewport: phone, scrollTo: "#hm-tl" },
   { name: "phone-focus", module: "focus", viewport: phone, wait: 3500 },
   { name: "og", page: "/scripts/og.html", viewport: { width: 1200, height: 630, deviceScaleFactor: 1 }, wait: 800 },
@@ -41,7 +43,7 @@ const SHOTS = [
 ];
 
 const only = process.argv.slice(2);
-const shots = only.length ? SHOTS.filter((s) => only.some((o) => s.name.includes(o))) : SHOTS;
+const shots = only.length ? SHOTS.filter((s) => only.some((o) => s.name === o || (!SHOTS.some((x) => x.name === o) && s.name.includes(o)))) : SHOTS;
 
 const now = new Date(); now.setHours(16, 24, 0, 0);
 const storage = Object.fromEntries(Object.entries(demoData(now)).map(([k, v]) => [k, JSON.stringify(v)]));
@@ -49,13 +51,13 @@ const storage = Object.fromEntries(Object.entries(demoData(now)).map(([k, v]) =>
 const server = await createServer({ server: { port: 0, strictPort: false }, logLevel: "error" });
 await server.listen();
 const base = server.resolvedUrls.local[0].replace(/\/$/, "");
-const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--hide-scrollbars"] });
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", "--hide-scrollbars"] });
 
 try {
   for (const s of shots) {
     const page = await browser.newPage();
     await page.setViewport(s.viewport || desktop);
-    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: s.module === "focus" ? "reduce" : "no-preference" }]);   // île : caméra fixe, même cadrage à chaque fois
     await page.evaluateOnNewDocument((fake, items, theme) => {
       // Horloge figée (mais qui avance) : la journée de démo est toujours à 16 h 24.
       const Real = Date, t0 = Real.now();
@@ -77,6 +79,7 @@ try {
       await page.evaluate((m) => { window.switchModule(m); window.scrollTo(0, 0); }, s.module);
     }
     if (s.scrollTo) await page.evaluate((sel) => { const el = document.querySelector(sel); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 140); }, s.scrollTo);
+    if (s.solo) await page.addStyleTag({ content: ".isl-ov:not([hidden]){display:block!important;padding:0!important}.isl-stage{position:absolute!important;inset:0;border-radius:0!important}.isl-side,.isl-chip{display:none!important}" });
     if (s.island) await page.click("#isl-card");
     await new Promise((r) => setTimeout(r, s.wait || 1200));
     await page.evaluate(() => document.getElementById("toast")?.classList.remove("show"));

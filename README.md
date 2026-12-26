@@ -1,6 +1,6 @@
 # Fonsai
 
-**Fonsai, make focus addictive.** · [fonsai.app](https://fonsai.app)
+**Fonsai, visualise your focus.** · [fonsai.app](https://fonsai.app)
 
 L'app des étudiants : planning, tâches, habitudes, notes, moyenne et focus, autour d'une
 **île zen en 3D qui grandit avec ton focus** : chaque minute de concentration rapporte des briques

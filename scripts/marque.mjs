@@ -50,7 +50,7 @@ function lockup({ dark = false, tagline = false, vertical = false, size = 1 }) {
     <img src="${uri(ICON)}" style="width:${s(vertical ? 200 : 132)};height:${s(vertical ? 200 : 132)}">
     <div style="display:flex;flex-direction:column;${vertical ? "align-items:center;" : ""}gap:${s(6)}">
       <span style="font-weight:800;font-size:${s(vertical ? 124 : 112)};letter-spacing:-.04em;line-height:1;color:${fg}">Fonsai</span>
-      ${tagline ? `<span style="font-weight:600;font-size:${s(vertical ? 34 : 30)};letter-spacing:-.01em;color:${tg};${vertical ? "" : "padding-left:" + s(4)}">Make focus addictive</span>` : ""}
+      ${tagline ? `<span style="font-weight:600;font-size:${s(vertical ? 34 : 30)};letter-spacing:-.01em;color:${tg};${vertical ? "" : "padding-left:" + s(4)}">Visualise your focus</span>` : ""}
     </div></div>`;
 }
 
@@ -144,7 +144,7 @@ await render(page(`<img src="${uri(ICON)}" style="display:block;width:100vw;heig
 const banner = (w, h, scale) => page(`<div style="width:${w}px;height:${h}px;display:grid;grid-template-columns:1.05fr 1fr;background:${C.cream}">
   <div style="display:flex;flex-direction:column;justify-content:center;padding-left:${90 * scale}px;gap:${10 * scale}px">
     <div style="display:flex;align-items:center;gap:${14 * scale}px"><img src="${uri(ICON)}" style="width:${64 * scale}px;height:${64 * scale}px"><span style="font-weight:800;font-size:${52 * scale}px;letter-spacing:-.04em;color:${C.green}">Fonsai</span></div>
-    <div style="font-weight:800;font-size:${44 * scale}px;letter-spacing:-.035em;line-height:1.02;color:${C.ink};margin-top:${10 * scale}px">Make focus <span style="color:${C.zen}">addictive.</span></div>
+    <div style="font-weight:800;font-size:${44 * scale}px;letter-spacing:-.035em;line-height:1.02;color:${C.ink};margin-top:${10 * scale}px">Visualise <span style="color:${C.zen}">your focus.</span></div>
     <div style="font-size:${20 * scale}px;color:#3a463e;font-weight:500">Chaque minute de focus fait pousser ton île · fonsai.app</div>
   </div>
   <div style="background:url(${ISLAND}) center/cover"></div></div>`);
@@ -152,14 +152,14 @@ await render(banner(1584, 396, 0.95), "05-reseaux-sociaux/banniere-linkedin-1584
 await render(banner(1500, 500, 1.1), "05-reseaux-sociaux/banniere-x-1500x500.png", { w: 1500, h: 500 });
 await render(page(`<div style="width:1080px;height:1080px;background:${C.green};display:flex;flex-direction:column;justify-content:space-between;padding:96px">
   <img src="${uri(symbol("creme"))}" style="width:150px">
-  <div style="font-weight:800;font-size:132px;line-height:.95;letter-spacing:-.05em;color:${C.paper}">Make focus<br><span style="color:${C.sun}">addictive.</span></div>
+  <div style="font-weight:800;font-size:132px;line-height:.95;letter-spacing:-.05em;color:${C.paper}">Visualise<br><span style="color:${C.sun}">your focus.</span></div>
   <div style="display:flex;justify-content:space-between;align-items:center;color:${C.stone};font-size:34px;font-weight:600"><span>1 minute = 1 brique</span><span style="color:${C.paper}">fonsai.app</span></div></div>`), "05-reseaux-sociaux/post-instagram-signature-1080.png", { w: 1080, h: 1080 });
 await render(page(`<div style="width:1080px;height:1080px;position:relative;background:url(${ISLAND}) center/cover">
   <div style="position:absolute;left:56px;right:56px;bottom:56px;background:rgba(244,239,230,.94);border-radius:36px;padding:36px 40px;display:flex;align-items:center;gap:28px">
   <img src="${uri(ICON)}" style="width:110px;height:110px"><div><div style="font-weight:800;font-size:54px;letter-spacing:-.04em;color:${C.green};line-height:1">Ton île grandit<br>quand tu bosses.</div><div style="font-size:28px;color:#3a463e;margin-top:10px;font-weight:500">Fonsai · fonsai.app</div></div></div></div>`), "05-reseaux-sociaux/post-instagram-ile-1080.png", { w: 1080, h: 1080 });
 await render(page(`<div style="width:1080px;height:1920px;background:${C.green};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:70px;text-align:center;padding:120px">
   <img src="${uri(symbol("creme"))}" style="width:360px">
-  <div style="font-weight:800;font-size:120px;line-height:.95;letter-spacing:-.05em;color:${C.paper}">Make focus<br><span style="color:${C.sun}">addictive.</span></div>
+  <div style="font-weight:800;font-size:120px;line-height:.95;letter-spacing:-.05em;color:${C.paper}">Visualise<br><span style="color:${C.sun}">your focus.</span></div>
   <div style="font-size:44px;color:${C.stone};font-weight:500;line-height:1.3">Planning, tâches, habitudes,<br>moyenne et focus.<br>Une île qui grandit avec toi.</div>
   <div style="margin-top:40px;background:${C.paper};color:${C.green};font-weight:800;font-size:46px;padding:30px 60px;border-radius:999px">fonsai.app</div></div>`), "05-reseaux-sociaux/story-1080x1920.png", { w: 1080, h: 1920 });
 
@@ -176,7 +176,7 @@ const shotHome = img("public/assets/home-light.jpg"), shotPhone = img("public/as
 await render(page(`<div style="width:794px;height:1123px;padding:50px 58px;display:flex;flex-direction:column;gap:20px;color:${C.ink}">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <div style="display:flex;align-items:center;gap:14px"><img src="${uri(ICON)}" style="width:54px;height:54px"><span style="font-weight:800;font-size:38px;letter-spacing:-.04em;color:${C.green}">Fonsai</span></div>
-    <span style="font-weight:600;color:${C.sunText};font-size:15px">Make focus addictive</span></div>
+    <span style="font-weight:600;color:${C.sunText};font-size:15px">Visualise your focus</span></div>
   <div><div style="font-weight:800;font-size:36px;line-height:1.05;letter-spacing:-.035em">L'app des étudiants où chaque minute de focus <span style="color:${C.zen}">fait pousser une île.</span></div>
   <p style="margin-top:16px;font-size:15px;line-height:1.6;color:#3a463e">Agenda, to-do, suivi d'habitudes, tableur pour la moyenne, minuteur : la plupart des étudiants jonglent entre plusieurs outils et finissent par tout lâcher. Fonsai les réunit au même endroit et ajoute ce qui manque : une raison d'y revenir. Chaque minute de concentration rapporte une brique pour construire sa propre île zen en 3D.</p></div>
   <img src="${shotEditor}" style="width:100%;height:190px;object-fit:cover;object-position:left 30%;border-radius:16px;border:1px solid #e4dccb">
@@ -201,11 +201,11 @@ const pages = [
   P(`<div style="height:100%;display:flex;flex-direction:column;justify-content:space-between">
      <img src="${uri(symbol("creme"))}" style="width:150px">
      <div><div style="font-weight:800;font-size:120px;letter-spacing:-.05em;line-height:.9;color:${C.paper}">Fonsai</div>
-     <div style="font-weight:700;font-size:36px;letter-spacing:-.02em;color:${C.sun};margin-top:16px">Make focus addictive.</div></div>
+     <div style="font-weight:700;font-size:36px;letter-spacing:-.02em;color:${C.sun};margin-top:16px">Visualise your focus.</div></div>
      <div style="display:flex;justify-content:space-between;color:${C.stone};font-size:16px"><span>Guide de marque · version 1</span><span>Novembre 2026</span></div></div>`, C.green, C.paper),
-  P(`${H("01", "Pourquoi Fonsai", "Réussir ses études, c'est surtout tenir dans la durée. Les outils pour s'organiser sont éparpillés, et aucun ne donne envie d'y revenir le lendemain. Fonsai réunit tout en une app et rend la concentration addictive : chaque minute de focus fait pousser une île.")}
+  P(`${H("01", "Pourquoi Fonsai", "Réussir ses études, c'est surtout tenir dans la durée. Les outils pour s'organiser sont éparpillés, et aucun ne donne envie d'y revenir le lendemain. Fonsai réunit tout en une app et rend la concentration visible : chaque minute de focus fait pousser une île.")}
      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px">
-     ${[["Le nom", "Fonsai = <b>focus</b> + <b>bonsaï</b>. Quelque chose qui grandit lentement, grâce au soin qu'on y met chaque jour."], ["La signature", "<b>Make focus addictive.</b> Toujours en anglais, toujours avec le point. C'est la promesse : donner envie de se concentrer."], ["L'univers", "Un jardin japonais flottant, calme et chaleureux. Zen, jamais austère ; motivant, jamais culpabilisant."]]
+     ${[["Le nom", "Fonsai = <b>focus</b> + <b>bonsaï</b>. Quelque chose qui grandit lentement, grâce au soin qu'on y met chaque jour."], ["La signature", "<b>Visualise your focus.</b> Toujours en anglais, toujours avec le point. C'est la promesse : voir ses efforts grandir sous ses yeux."], ["L'univers", "Un jardin japonais flottant, calme et chaleureux. Zen, jamais austère ; motivant, jamais culpabilisant."]]
        .map(([t, d]) => `<div style="background:#fffdf8;border:1px solid #e4dccb;border-radius:18px;padding:26px"><b style="font-size:20px;color:${C.green}">${t}</b><p style="font-size:16px;line-height:1.6;color:#3a463e;margin-top:10px">${d}</p></div>`).join("")}</div>${foot(2)}`),
   P(`${H("02", "Le logo", "Une île flottante sous un soleil levant. L'île, c'est ce que tu construis minute après minute ; le soleil, c'est la journée qui commence et le focus qui s'installe.")}
      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:22px;margin-top:30px;height:430px">
@@ -236,7 +236,7 @@ const pages = [
          <div><span style="font-size:12px;color:#8a8f86">Titre · Inter ExtraBold 800 · interlettrage −4 %</span><div style="font-weight:800;font-size:58px;letter-spacing:-.04em;line-height:1;color:${C.green}">Tout ton semestre.</div></div>
          <div><span style="font-size:12px;color:#8a8f86">Sous-titre · Inter Bold 700</span><div style="font-weight:700;font-size:28px;letter-spacing:-.02em">Une minute de focus = une brique.</div></div>
          <div><span style="font-size:12px;color:#8a8f86">Texte · Inter Regular 400 / Medium 500</span><p style="font-size:17px;line-height:1.6;color:#3a463e">Chaque pomodoro terminé rapporte des briques, avec un bonus quand on enchaîne les jours.</p></div>
-         <div><span style="font-size:12px;color:#8a8f86">Accroche · Inter SemiBold 600, couleur Soleil texte</span><div style="font-weight:600;font-size:16px;color:${C.sunText}">Make focus addictive · pour les étudiants</div></div>
+         <div><span style="font-size:12px;color:#8a8f86">Accroche · Inter SemiBold 600, couleur Soleil texte</span><div style="font-weight:600;font-size:16px;color:${C.sunText}">Visualise your focus · pour les étudiants</div></div>
        </div>
        ${tile(`<div style="text-align:center"><div style="font-weight:800;font-size:150px;letter-spacing:-.05em;color:${C.green};line-height:1">Aa</div><div style="font-family:'JetBrains Mono';font-size:30px;color:${C.zen};margin-top:10px">25:00 · 13,58</div><div style="font-size:14px;color:#6b7268;margin-top:14px">fonts.google.com/specimen/Inter</div></div>`)}</div>${foot(8)}`),
   P(`${H("08", "Ton de voix", "Fonsai parle comme un pote motivé qui bosse à côté de toi. On tutoie, on fait court, on encourage.")}

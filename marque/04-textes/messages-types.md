@@ -34,7 +34,7 @@ Bonjour [Prénom],
 
 J'ai lu votre article sur [sujet] et je pense que Fonsai pourrait vous intéresser.
 
-Fonsai (fonsai.app) est une app gratuite pour étudiants qui réunit planning, tâches, habitudes, moyenne et minuteur de focus. Sa particularité : chaque minute de concentration rapporte une brique pour construire sa propre île japonaise en 3D. L'idée est de rendre la régularité aussi addictive qu'un jeu.
+Fonsai (fonsai.app) est une app gratuite pour étudiants qui réunit planning, tâches, habitudes, moyenne et minuteur de focus. Sa particularité : chaque minute de concentration rapporte une brique pour construire sa propre île japonaise en 3D. L'idée est de voir ses efforts grandir, au lieu de seulement les compter.
 
 Tout est dans notre dossier de presse : fonsai.app/presse (textes, visuels, logo).
 Je suis disponible pour une interview ou une démo.
@@ -58,7 +58,7 @@ Alors j'ai créé Fonsai : tout le semestre dans une seule app, et une île zen 
 C'est gratuit : fonsai.app
 Dites-moi ce que vous en pensez 👇
 
-#Fonsai #MakeFocusAddictive #studygram
+#Fonsai #VisualiseYourFocus #studygram
 ```
 
 ## 5. Script de vidéo (TikTok, Reels, 20 secondes)
@@ -69,4 +69,4 @@ Dites-moi ce que vous en pensez 👇
 | 2–6 s | Tu lances une session lock in dans Fonsai | « Lock in. » |
 | 6–14 s | L'île en accéléré : des éléments apparaissent | « 1 minute de focus = 1 brique » |
 | 14–18 s | Île finie, plein écran | « 4 h plus tard » |
-| 18–20 s | Logo + fonsai.app | « Make focus addictive. » |
+| 18–20 s | Logo + fonsai.app | « Visualise your focus. » |

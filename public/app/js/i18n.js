@@ -11,7 +11,7 @@
 var DICT = {
     fr: {
         "app.name": "Fonsai",
-        "app.tagline": "Fonsai, rends le focus addictif.",
+        "app.tagline": "Fonsai, visualise ton focus.",
         "module.home": "Accueil",
         "module.home.title": "Aujourd'hui",
         "module.tasks": "Tâches",
@@ -27,7 +27,7 @@ var DICT = {
     },
     en: {
         "app.name": "Fonsai",
-        "app.tagline": "Fonsai, make focus addictive.",
+        "app.tagline": "Fonsai, visualise your focus.",
         "module.home": "Home",
         "module.home.title": "Today",
         "module.tasks": "Tasks",

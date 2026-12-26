@@ -56,7 +56,7 @@ const pages = [
   page(0, `<div style="height:100%;display:flex;flex-direction:column;justify-content:center;gap:22px">
     <img src="${SYM("creme")}" style="width:130px">
     <div style="font-weight:800;font-size:108px;letter-spacing:-.05em;line-height:.9;color:${C.paper}">L'histoire<br>de Fonsai</div>
-    <div style="font-weight:700;font-size:30px;color:${C.sun};letter-spacing:-.02em">Make focus addictive.</div>
+    <div style="font-weight:700;font-size:30px;color:${C.sun};letter-spacing:-.02em">Visualise your focus.</div>
     <div style="font-size:16px;color:${C.stone};margin-top:8px">Suis le fil rouge : le soleil avance d'un pas à chaque chapitre.</div></div>`, { bg: C.green, dark: true }),
 
   /* 1 · le problème */
@@ -67,7 +67,7 @@ const pages = [
     <p class="big" style="margin-top:40px">Le vrai problème n'est pas de s'organiser.<br><span style="color:${C.zen}">C'est de tenir.</span></p>`),
 
   /* 2 · l'idée */
-  page(2, `${kicker(2)}${h("Et si se concentrer devenait addictif ?")}
+  page(2, `${kicker(2)}${h("Et si tu pouvais voir ton focus grandir ?")}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:20px">
       <div><p class="lead">Fonsai réunit tout le semestre dans une seule app. Et il ajoute ce qui manque aux applis de productivité : <b>une raison d'y revenir.</b></p>
       <div style="display:flex;flex-direction:column;gap:12px;margin-top:22px">
@@ -133,7 +133,7 @@ const pages = [
   page(9, `${kicker(9)}${h("Comment en parler.")}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px">
       ${card(`<span class="tag">En 5 mots</span><b style="font-size:26px;color:${C.green}">L'app de focus des étudiants.</b>`)}
-      ${card(`<span class="tag">La signature</span><b style="font-size:26px;color:${C.green}">Make focus addictive.</b><span class="small">toujours en anglais, avec le point · <b style="color:${C.zen}">#Fonsai #MakeFocusAddictive</b></span>`)}</div>
+      ${card(`<span class="tag">La signature</span><b style="font-size:26px;color:${C.green}">Visualise your focus.</b><span class="small">toujours en anglais, avec le point · <b style="color:${C.zen}">#Fonsai #VisualiseYourFocus</b></span>`)}</div>
     ${card(`<span class="tag">En une phrase</span><span style="font-size:18px;line-height:1.5">Fonsai réunit planning, tâches, habitudes, notes, moyenne et minuteur de focus dans une seule app pour étudiants, et transforme chaque minute de concentration en briques pour construire son île zen.</span>`, "margin-top:18px")}
     ${card(`<span class="tag">À l'oral, 30 secondes</span><span style="font-size:16px;line-height:1.55;color:${C.fg2}">« Tu connais le problème : un agenda ici, une to-do là, un tableur pour la moyenne… et au bout de deux semaines on lâche tout. Fonsai met tout ça dans une seule app. Et surtout, chaque minute où tu te concentres te rapporte une brique pour construire ta propre île japonaise en 3D. C'est gratuit : fonsai.app. »</span>`, "margin-top:18px")}
     <p class="small" style="margin-top:14px">Toutes les versions (paragraphe, page entière, anglais, bios, messages types) sont dans le dossier 04-textes du kit.</p>`),

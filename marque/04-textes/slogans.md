@@ -2,7 +2,7 @@
 
 ## Signature officielle
 
-**Fonsai, make focus addictive.**
+**Fonsai, visualise your focus.**
 
 C'est la seule signature de marque. Elle accompagne le logo sur l'image de partage, le site, les bannières et les documents.
 
@@ -23,11 +23,11 @@ Elles ne remplacent pas la signature : elles la déclinent selon le contexte.
 
 ## Hashtags
 
-- Marque : `#Fonsai` `#MakeFocusAddictive`
+- Marque : `#Fonsai` `#VisualiseYourFocus`
 - Communautés : `#studytok` `#studygram` `#pomodoro` `#lockin` `#productivité` `#étudiant` `#révisions`
 
 ## À éviter
 
-- Traduire la signature mot à mot (« Rendez le focus addictif ») : elle reste en anglais.
+- Traduire la signature mot à mot (« Visualisez votre focus ») : elle reste en anglais.
 - Les promesses qu'on ne peut pas tenir (« +5 points de moyenne garantis »).
 - Les superlatifs vides (« la meilleure app du monde », « révolutionnaire »).
