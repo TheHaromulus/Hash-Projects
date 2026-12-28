@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "captures": "node scripts/captures.mjs",
+    "captures:accueil": "node scripts/captures-accueil.mjs",
     "marque": "node scripts/marque.mjs && node scripts/livret.mjs",
     "livret": "node scripts/livret.mjs"
   },

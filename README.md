@@ -30,6 +30,7 @@ npm run preview   # sert dist/ en local
 | `public/app/js/` | Code de l'app, un script par module (voir ci-dessous) |
 | `public/app/sw.js`, `public/app/manifest.webmanifest` | App installable et utilisable hors ligne |
 | `public/assets/` | Captures, visuels et feuille de style du site (`site.css`) |
+| `public/assets/accueil.css`, `public/assets/accueil/` | Style et photos de la page d'accueil. Les photos viennent de l'app : `npm run captures:accueil` les refait |
 | `public/favicon.svg`, `public/apple-touch-icon.png` | Icône bonsaï |
 | `public/_headers` | En-têtes HTTP |
 | `wrangler.jsonc` | Configuration Cloudflare (publie `dist/`, page 404) |

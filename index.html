@@ -16,14 +16,14 @@
 })();
 </script>
 <title>Fonsai · Visualise your focus</title>
-<meta name="description" content="L&#x27;app des étudiants : planning, tâches, habitudes, notes, moyenne et focus au même endroit. Chaque minute de concentration fait pousser ton île.">
+<meta name="description" content="L&#x27;app des étudiants : planning, tâches, habitudes, notes, moyenne et focus au même endroit. Et chaque minute de travail construit ton île en 3D.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fonsai">
 <meta property="og:title" content="Fonsai · Visualise your focus">
-<meta property="og:description" content="L&#x27;app des étudiants : planning, tâches, habitudes, notes, moyenne et focus au même endroit. Chaque minute de concentration fait pousser ton île.">
+<meta property="og:description" content="L&#x27;app des étudiants : planning, tâches, habitudes, notes, moyenne et focus au même endroit. Et chaque minute de travail construit ton île en 3D.">
 <meta property="og:url" content="https://fonsai.app/">
 <meta property="og:image" content="https://fonsai.app/assets/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -36,6 +36,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/accueil.css">
 </head>
 <body>
 
@@ -43,158 +44,165 @@
 <header class="nav">
   <div class="wrap">
     <a class="logo" href="#top"><img class="mark" src="/favicon.svg" alt="">Fonsai</a>
-    <nav aria-label="Sections"><a href="#modules">Modules</a><a href="#ile">Focus &amp; île</a><a href="#planning">Planning IA</a><a href="/a-propos/">À propos</a><a href="#faq">FAQ</a></nav>
+    <nav aria-label="Sections"><a href="#modules">L'app</a><a href="#ile">L'île</a><a href="/a-propos/">À propos</a><a href="#faq">FAQ</a></nav>
     <div class="nav-cta"><a class="nav-login" href="/app/?compte=connexion" data-open>Se connecter</a><a class="btn soft nav-signup" href="/app/?compte=creer" data-open>Créer un compte</a><a class="btn" href="/app/" data-open>Ouvrir l'app</a></div>
   </div>
 </header>
 
-<main id="top">
-<section class="hero">
+<main id="top" class="accueil">
+<section class="ouv">
   <div class="wrap">
+    <div class="pres">
+      <h1>Fonsai, l'app pour organiser tes études</h1>
+      <p>Ton planning, tes tâches, tes notes de cours, ta moyenne, tes habitudes et un minuteur, réunis au même endroit. Et le temps que tu passes à travailler construit une île en 3D, qui grandit au fil du semestre.</p>
+      <div class="choix"><a class="btn" href="/app/" data-open>Ouvrir l'app</a><a class="lien" href="/app/?compte=creer" data-open>Créer un compte</a></div>
+      <p class="petit">Gratuit, dans ton navigateur. Le compte est facultatif.</p>
+    </div>
+    <picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="assets/accueil/h-accueil-tel-nuit.webp" width="390" height="585"><source media="(max-width:760px)" srcset="assets/accueil/h-accueil-tel.webp" width="390" height="585"><source media="(prefers-color-scheme:dark)" srcset="assets/accueil/h-accueil-nuit.webp"><img src="assets/accueil/h-accueil.webp" alt="L'écran Aujourd'hui : la prochaine séance, l'île et la semaine" width="860" height="599" fetchpriority="high"></picture>
+  </div>
+</section>
+
+<section class="outils vert" id="modules">
+  <div class="wrap">
+    <div class="tete">
+      <h2>Comment ça marche</h2>
+      <p>Pour suivre ses études, on finit souvent avec un agenda, une liste de tâches, un tableur pour la moyenne et un minuteur, chacun de son côté. Dans Fonsai, tout est relié : une séance de ton planning lance le minuteur, et le temps travaillé est compté tout seul.</p>
+    </div>
+
+    <article class="semaine">
+      <h3>Tu prépares ta semaine</h3>
+      <p>Tu places tes séances de travail sur les jours, à côté de tes tâches et des dates importantes, comme un partiel ou un rendu. Pour déplacer une séance, tu la glisses sur un autre jour.</p>
+      <p>Tu prépares des examens ? Avec le module Révisions, tu entres tes matières, tes chapitres et tes dates, et Fonsai répartit les séances de révision jusqu'au jour J.</p>
+      <picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="assets/accueil/h-semaine-tel-nuit.webp" width="362" height="610"><source media="(max-width:760px)" srcset="assets/accueil/h-semaine-tel.webp" width="362" height="610"><source media="(prefers-color-scheme:dark)" srcset="assets/accueil/h-semaine-nuit.webp"><img src="assets/accueil/h-semaine.webp" alt="Le planning d'une semaine : cours, révisions, un match de foot, un partiel et un projet à rendre" width="1152" height="601" loading="lazy"></picture>
+    </article>
+
+    <article class="focus">
+      <div>
+        <h3>Tu travailles avec le minuteur</h3>
+        <p>Tu lances le focus sur une séance, et le minuteur la découpe en blocs de travail et en pauses. C'est la méthode pomodoro. Tu choisis le rythme qui te convient :</p>
+        <dl>
+          <div><dt>Classique</dt><dd>25 min de travail, 5 min de pause</dd></div>
+          <div><dt>Séances longues</dt><dd>50 min de travail, 10 min de pause</dd></div>
+          <div><dt>Très longues</dt><dd>90 min de travail, 20 min de pause</dd></div>
+          <div><dt>Tes réglages</dt><dd>les durées que tu veux</dd></div>
+        </dl>
+        <p>Sur ordinateur, un petit widget garde le temps restant visible par-dessus tes autres fenêtres.</p>
+      </div>
+      <picture><source media="(max-width:760px)" srcset="assets/accueil/j-focus-tel-nuit.webp" width="326" height="537"><img src="assets/accueil/j-focus-nuit.webp" alt="Le minuteur lancé sur une séance d'analyse, premier bloc sur trois" width="428" height="559" loading="lazy"></picture>
+    </article>
+
+  </div>
+</section>
+
+<section class="outils">
+  <div class="wrap">
+    <div class="reste">
+      <h3>Et tu gardes le reste au même endroit</h3>
+      <p>Quatre autres outils complètent le planning et le minuteur. Ceux qui ne te servent pas se masquent dans Personnaliser.</p>
+    </div>
+    <div class="cartes">
+      <article class="carte large">
+        <h3>Tâches</h3>
+        <p>Les devoirs, les rendus, les choses à ne pas oublier. Une tâche avec une date apparaît dans ton planning le jour prévu.</p>
+        <picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="assets/accueil/j-taches-tel-nuit.webp" width="318" height="382"><source media="(max-width:760px)" srcset="assets/accueil/j-taches-tel.webp" width="318" height="382"><source media="(prefers-color-scheme:dark)" srcset="assets/accueil/j-taches-nuit.webp"><img src="assets/accueil/j-taches.webp" alt="La liste des tâches avec leurs échéances" width="591" height="281" loading="lazy"></picture>
+      </article>
+      <article class="carte ">
+        <h3>Moyenne</h3>
+        <p>Tu entres tes notes et leurs coefficients, sur 20, 10, 4 ou 100. Fonsai calcule ta moyenne.</p>
+        <picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="assets/accueil/j-moyenne-tel-nuit.webp" width="318" height="281"><source media="(max-width:760px)" srcset="assets/accueil/j-moyenne-tel.webp" width="318" height="281"><source media="(prefers-color-scheme:dark)" srcset="assets/accueil/j-moyenne-nuit.webp"><img src="assets/accueil/j-moyenne.webp" alt="La moyenne générale, 13,58 sur 20, et la moyenne par matière" width="404" height="279" loading="lazy"></picture>
+      </article>
+      <article class="carte ">
+        <h3>Notes</h3>
+        <p>Un bloc-notes avec une page par cours ou par sujet, enregistré automatiquement.</p>
+        <picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="assets/accueil/j-notes-tel-nuit.webp" width="318" height="200"><source media="(max-width:760px)" srcset="assets/accueil/j-notes-tel.webp" width="318" height="200"><source media="(prefers-color-scheme:dark)" srcset="assets/accueil/j-notes-nuit.webp"><img src="assets/accueil/j-notes.webp" alt="Une page de notes sur les intégrales" width="404" height="354" loading="lazy"></picture>
+      </article>
+      <article class="carte large">
+        <h3>Habitudes</h3>
+        <p>Relire ses cours, dormir avant minuit, faire du sport : tu coches chaque jour, et tu vois tes séries et ta régularité.</p>
+        <picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="assets/accueil/j-habitudes-tel-nuit.webp" width="318" height="358"><source media="(max-width:760px)" srcset="assets/accueil/j-habitudes-tel.webp" width="318" height="358"><source media="(prefers-color-scheme:dark)" srcset="assets/accueil/j-habitudes-nuit.webp"><img src="assets/accueil/j-habitudes.webp" alt="Le suivi des habitudes avec les séries de jours" width="591" height="334" loading="lazy"></picture>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="ile" id="ile">
+  <div class="wrap">
+    <div class="haut">
+      <figure>
+        <picture><source media="(prefers-color-scheme:dark)" srcset="assets/accueil/ile-nuit-12.webp"><img id="ileImg" src="assets/accueil/ile-jour-12.webp" alt="L'île dans l'app, un petit jardin japonais en 3D" width="900" height="900" loading="lazy"></picture>
+        <figcaption>
+          <div class="etat"><b id="ileJour">Jour 31</b><span id="ileNom">Dernier ajout : la pagode</span></div>
+          <input type="range" id="ileCurseur" min="0" max="63" value="31" aria-labelledby="ileAide">
+          <span id="ileAide">Déplace le curseur pour voir l'île grandir, à 1 h 40 de focus par jour.</span>
+        </figcaption>
+      </figure>
+      <div>
+        <h2>L'île, pour garder la motivation</h2>
+        <p>Quand on révise, les résultats arrivent des semaines plus tard. L'île te montre tout de suite que ton travail compte : chaque minute de focus te donne une brique, et tes briques servent à construire un jardin japonais en 3D.</p>
+        <p>Tu commences avec un terrain vide. Au bout d'une heure, tu peux y planter des bambous. Après quelques semaines, il y a un torii, une maison de thé, une pagode, et tu as sous les yeux tout le temps que tu as passé à travailler.</p>
+        <p>Tu choisis ce que tu construis, où tu le poses et la lumière : matin, golden hour ou nuit.</p>
+      </div>
+    </div>
+    <div class="regles">
+      <div>
+        <h3>Comment on gagne des briques</h3>
+        <dl>
+          <div><dt>1 minute de focus</dt><dd>1 brique</dd></div>
+          <div><dt>Chaque jour d'affilée</dt><dd>+10 %, jusqu'à +50 %</dd></div>
+          <div><dt>Un cycle de pomodoros terminé</dt><dd>+10 briques</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3>Quelques-uns des 14 éléments</h3>
+        <dl>
+          <div><dt>Bambous</dt><dd>60 briques</dd></div>
+          <div><dt>Cerisier</dt><dd>120 briques</dd></div>
+          <div><dt>Maison de thé</dt><dd>360 briques</dd></div>
+          <div><dt>Pagode</dt><dd>1&nbsp;400 briques</dd></div>
+          <div><dt>Grand Bouddha</dt><dd>3&nbsp;000 briques</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chez" id="partout">
+  <div class="wrap">
+    <div class="tel"><picture><source srcset="assets/accueil/h-accueil-tel-nuit.webp" media="(prefers-color-scheme:dark)"><img src="assets/accueil/h-accueil-tel.webp" alt="Fonsai sur téléphone" width="390" height="585" loading="lazy"></picture></div>
     <div>
-      <div class="eyebrow">Visualise your focus · pour les étudiants</div>
-      <h1>Tout ton semestre. <span>Une seule app.</span></h1>
-      <p class="lead">Planning, tâches, habitudes, notes, moyenne et minuteur de focus au même endroit. Et chaque minute de concentration fait pousser ton île.</p>
-      <div class="ctas"><a class="btn" href="#modules">Découvrir l'app</a><a class="btn soft" href="#ile">Voir l'île</a></div>
-      <p class="hero-signup">Pas encore de compte ? <a href="/app/?compte=creer" data-open>Crée-le gratuitement</a>, ou <a href="/app/" data-open>essaie l'app sans compte</a>.</p>
-      <div class="facts">
-        <div class="fact"><b>7</b> modules</div>
-        <div class="fact"><b>14</b> éléments à débloquer sur l'île</div>
-        <div class="fact">Synchro <b>PC + téléphone</b></div>
-      </div>
-    </div>
-    <div class="stage">
-      <div class="island"><img src="assets/island.jpg" alt="L'île zen de Fonsai : jardin japonais flottant avec torii, pagode, maison de thé et cascade"></div>
-      <div class="chip a"><i>+</i><div><b>+25 briques</b><small>1 pomodoro terminé</small></div></div>
-      <div class="chip b"><i>6</i><div><b>Série de 6 jours</b><small>gains ×1,5</small></div></div>
+      <h2>Tes données et tes appareils</h2>
+      <p>Fonsai s'ouvre dans le navigateur, sur ordinateur comme sur téléphone. Tu peux aussi l'installer comme une app.</p>
+      <dl>
+        <div><dt>Sans compte</dt><dd>Tout est enregistré sur ton appareil et y reste.</dd></div>
+        <div><dt>Avec un compte</dt><dd>Tes données sont synchronisées : tu commences sur ton PC et tu continues sur ton téléphone. Le compte est gratuit.</dd></div>
+        <div><dt>Sans connexion</dt><dd>Une fois ouverte une première fois, l'app marche hors ligne.</dd></div>
+        <div><dt>Sauvegarde</dt><dd>Tu peux exporter toutes tes données dans un fichier, et les importer sur un autre appareil.</dd></div>
+      </dl>
     </div>
   </div>
 </section>
 
-<section class="s" id="modules" style="padding-top:56px">
-  <div class="wrap">
-    <div class="sh">
-      <div class="eyebrow">7 modules, une seule app</div>
-      <h2>Fini de jongler entre cinq applis.</h2>
-      <p>Agenda, to-do, suivi d'habitudes, bloc-notes, calcul de moyenne, minuteur : tout est là, relié, et pensé pour la vie étudiante.</p>
-    </div>
-    <div class="mods">
-      <div class="tabs" role="tablist" aria-label="Modules" id="tabs"></div>
-      <div>
-        <div class="screen"><div class="bar"><i></i><i></i><i></i><span id="crumb">Fonsai / Accueil</span></div><img id="modImg" src="assets/home-light.jpg" alt=""></div>
-        <p class="caption" id="modCap"></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="s dusk" id="ile">
-  <div class="wrap">
-    <div class="sh">
-      <div class="eyebrow">Focus · Session lock in</div>
-      <h2>Concentre-toi. Ton île grandit.</h2>
-      <p>Chaque minute de focus rapporte une brique. Avec tes briques, tu construis un jardin japonais en 3D, de quelques bambous jusqu'au Grand Bouddha.</p>
-    </div>
-    <div class="isl-grid">
-      <div>
-        <div class="shot"><img src="assets/island-editor.jpg" alt="L'éditeur de l'île avec le catalogue des éléments et leur prix en briques"></div>
-        <div class="rules">
-          <div class="rule"><b>1 min = 1 brique</b><span>chaque minute de focus terminée compte</span></div>
-          <div class="rule"><b>jusqu'à ×1,5</b><span>bonus de série, +10 % par jour d'affilée</span></div>
-          <div class="rule"><b>+10</b><span>briques par cycle complet de pomodoros</span></div>
-        </div>
-      </div>
-      <div class="calc" id="calc">
-        <h3>Combien de briques pour toi ?</h3>
-        <label for="mins">Focus par jour <output id="minsOut">100 min</output></label>
-        <input type="range" id="mins" min="25" max="300" step="25" value="100">
-        <label class="toggle" for="streakOn"><input type="checkbox" id="streakOn" checked> Tous les jours, sans casser la série</label>
-        <div class="res"><div><b id="wk">0</b><span>briques en 1 semaine</span></div><div><b id="mo">0</b><span>briques en 30 jours</span></div></div>
-        <ul class="unlock" id="unlock"></ul>
-        <p class="note">Calcul basé sur les règles de l'app : pomodoros de 25 min, cycle de 4. Les éléments cochés sont à ta portée en 30 jours.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="s" id="planning">
-  <div class="wrap">
-    <div class="sh">
-      <div class="eyebrow">Planning par IA</div>
-      <h2>Ton assistant IA écrit ta semaine. Tu la colles.</h2>
-      <p>Demande un planning au format <span class="mono">#HASHPLAN</span> à l'IA de ton choix, colle-le dans l'app : tes séances apparaissent dans ton agenda. Essaie, le texte ci-dessous est modifiable.</p>
-    </div>
-    <div class="plan">
-      <div class="editor"><div class="bar"><i></i><i></i><i></i><span>Coller un planning</span></div>
-        <label for="planText" style="position:absolute;left:-9999px">Texte du planning</label>
-        <textarea id="planText" spellcheck="false"></textarea></div>
-      <div class="preview" aria-live="polite"><h3>Aperçu <small id="planCount"></small></h3><div id="planOut"></div></div>
-    </div>
-    <div class="plan-steps"><span><b>1.</b> Demande ton planning à l'IA</span><span><b>2.</b> Colle le bloc #HASHPLAN</span><span><b>3.</b> Ta semaine est remplie</span></div>
-  </div>
-</section>
-
-<section class="s" style="padding-top:20px">
-  <div class="wrap">
-    <div class="duo">
-      <article class="card">
-        <div class="eyebrow">Habitudes</div>
-        <h3>La régularité, en un coup d'œil.</h3>
-        <p>Coche tes habitudes chaque jour. Séries, taux sur 7 et 30 jours, classement et carte d'assiduité sur 13 semaines te montrent ce qui tient vraiment.</p>
-        <div class="pills"><span>Académique</span><span>Santé</span><span>Discipline</span><span>Séries</span></div>
-        <div class="pic"><img src="assets/habits-light.jpg" alt="Module Habitudes avec statistiques sur 30 jours" loading="lazy"></div>
-      </article>
-      <article class="card">
-        <div class="eyebrow">Carnet de notes</div>
-        <h3>Ta moyenne, toujours juste.</h3>
-        <p>Ajoute tes matières et tes notes avec leurs coefficients. Chaque note garde son barème et ta moyenne générale se calcule toute seule.</p>
-        <div class="pills"><span>/20</span><span>/10</span><span>/4</span><span>/100</span><span>Coefficients</span></div>
-        <div class="pic"><img src="assets/carnet-light.jpg" alt="Carnet de notes avec moyenne générale pondérée" loading="lazy"></div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="s" id="partout">
-  <div class="wrap">
-    <div class="sh">
-      <div class="eyebrow">Partout avec toi</div>
-      <h2>Sur ton PC, ton téléphone, de jour comme de nuit.</h2>
-    </div>
-    <div class="every">
-      <div class="devices">
-        <div class="screen"><div class="bar"><i></i><i></i><i></i><span>Thème sombre</span></div><img src="assets/home-dark.jpg" alt="Accueil de Fonsai en thème sombre" loading="lazy"></div>
-        <div class="phone"><img src="assets/phone-home.jpg" alt="Planning du jour sur téléphone" loading="lazy"></div>
-      </div>
-      <ul class="list">
-        <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg></span><div><b>Tes données d'abord sur ton appareil</b><span>L'app marche sans compte. Rien ne quitte ton appareil si tu ne le décides pas.</span></div></li>
-        <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 2v5h-5M6 22v-5h5"/></svg></span><div><b>Synchro avec un compte</b><span>Connecte-toi pour retrouver tout ton semestre entre ton PC et ton téléphone.</span></div></li>
-        <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><div><b>Export et import</b><span>Sauvegarde toutes tes données dans un fichier quand tu veux.</span></div></li>
-        <li><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></span><div><b>Clair, sombre ou auto</b><span>L'app suit le thème de ton appareil, ou celui que tu choisis.</span></div></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="s" id="faq" style="padding-top:20px">
-  <div class="wrap">
-    <div class="sh"><div class="eyebrow">Questions</div><h2>Ce qu'on nous demande.</h2></div>
-    <div class="faq">
-      <details><summary>Comment je gagne des briques ?</summary><p>En terminant des sessions de focus. Une minute de focus vaut une brique, avec un bonus de 10 % par jour de série (jusqu'à ×1,5) et 10 briques en plus quand tu termines un cycle complet de pomodoros.</p></details>
-      <details><summary>C'est quoi le format #HASHPLAN ?</summary><p>Un format texte très simple que n'importe quel assistant IA peut écrire : une date, puis une ligne par séance (heure, durée, titre). Tu le colles dans « Coller un planning » et les séances s'ajoutent à ta semaine, sans doublons.</p></details>
+<section id="faq">
+  <div class="wrap faq">
+    <h2>Questions fréquentes</h2>
+    <div>
+      <details><summary>Est-ce que Fonsai est gratuit ?</summary><p>Oui, l'app et le compte sont gratuits.</p></details>
       <details><summary>Faut-il créer un compte ?</summary><p>Non, l'app marche sans compte : tout reste sur ton appareil. Le compte, gratuit, sert à retrouver ton semestre sur ton PC et ton téléphone. Tu peux le créer quand tu veux, ce que tu as déjà fait est conservé.</p></details>
       <details><summary>Où sont stockées mes données ?</summary><p>Sur ton appareil par défaut. Si tu crées un compte, elles sont synchronisées pour être les mêmes sur ton PC et ton téléphone. Tu peux aussi les exporter dans un fichier.</p></details>
       <details><summary>Ça marche sur téléphone ?</summary><p>Oui. L'app s'adapte à l'écran du téléphone, et la synchro te permet de passer de l'un à l'autre.</p></details>
       <details><summary>Je peux personnaliser l'app ?</summary><p>Oui : thème clair, sombre ou automatique, tes propres habitudes et catégories, tes réglages de pomodoro (durée, pauses, sons) et la lumière de ton île (matin, golden hour, nuit).</p></details>
+      <details><summary>Est-ce que l'île est obligatoire ?</summary><p>Non. Le planning, le minuteur et le reste marchent sans que tu t'en occupes. Tes briques s'accumulent, et tu construis quand tu en as envie.</p></details>
+      <details><summary>Qui développe Fonsai ?</summary><p>Fonsai est un projet indépendant, créé et développé par Harold. Tu peux en lire plus sur la page <a href="/a-propos/">À propos</a>, ou écrire à <a href="mailto:contact@fonsai.app">contact@fonsai.app</a>.</p></details>
     </div>
   </div>
 </section>
 
-<section class="final">
+<section class="fin">
   <div class="wrap">
-    <div class="box">
-      <div><div class="eyebrow">Prêt à lock in ?</div><h2>Ta première brique t'attend.</h2><p>Planifie ta semaine, lance une session de focus et regarde ton île prendre vie.</p><span class="final-ctas"><a class="btn" href="/app/" data-open>Ouvrir l'app</a><a class="btn soft" href="/app/?compte=creer" data-open>Créer un compte</a></span></div>
-      <div class="mini"><img src="assets/island.jpg" alt="" loading="lazy"></div>
+    <h2>Essayer Fonsai</h2>
+    <div>
+      <p>L'app s'ouvre directement, sans inscription. Si tu crées un compte plus tard, ce que tu as déjà fait est conservé.</p>
+      <div class="choix"><a class="btn" href="/app/" data-open>Ouvrir l'app</a><a class="lien" href="/app/?compte=creer" data-open>Créer un compte</a></div>
     </div>
   </div>
 </section>
@@ -202,7 +210,7 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div><a class="logo" href="#top"><img class="mark" src="/favicon.svg" alt="">Fonsai</a><p><b>Visualise your focus.</b> L'app des étudiants : planning, tâches, habitudes, notes, moyenne et focus.</p><p class="foot-note">Compte gratuit et facultatif, pour retrouver ton semestre sur tous tes appareils. <a href="/app/?compte=creer" data-open>Créer un compte</a></p></div>
-    <nav aria-label="Produit"><b>Produit</b><a href="#modules">Modules</a><a href="#ile">Focus &amp; île</a><a href="#planning">Planning IA</a><a href="#faq">FAQ</a><a href="/app/" data-open>Ouvrir l'app</a></nav>
+    <nav aria-label="Produit"><b>Produit</b><a href="#modules">L'app</a><a href="#ile">L'île</a><a href="#faq">FAQ</a><a href="/app/" data-open>Ouvrir l'app</a></nav>
     <nav aria-label="Infos"><b>Infos</b><a href="/a-propos/">À propos</a><a href="/presse/">Presse</a><a href="/contact/">Contact</a></nav>
     <nav aria-label="Légal"><b>Légal</b><a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Confidentialité</a><a href="/conditions/">Conditions d'utilisation</a></nav>
   </div>
@@ -212,85 +220,26 @@
 <script>
 (() => {
   const $ = s => document.querySelector(s);
-  /* ---------- modules ---------- */
-  const IC = {
-    home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
-    tasks:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
-    habits:'<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 2v5h-5M6 22v-5h5"/>',
-    notes:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',
-    sessions:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-    carnet:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
-    focus:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'
+  /* ---------- l'île se construit : une photo de l'app par élément posé ---------- */
+  // mêmes règles que l'app (public/app/js/ile.js) : 100 min par jour, série de jours, 10 briques par cycle
+  const ELEMENTS = [["les bambous",60],["la lanterne",75],["le pin bonsaï",90],["le cerisier",120],["le jardin sec",150],["le potager",180],["le torii",240],["la maison de thé",360],["la minka",480],["la cloche",600],["le sanctuaire",900],["la pagode",1400],["le château",2200],["le Grand Bouddha",3000]];
+  const gains = jours => { let t = 0; for (let d = 1; d <= jours; d++) t += Math.round(100 * (1 + 0.1 * Math.min(5, d - 1))) + 10; return t; };
+  const image = $("#ileImg"), curseur = $("#ileCurseur"), nuit = matchMedia("(prefers-color-scheme:dark)");
+  const adresse = n => `assets/accueil/ile-${nuit.matches ? "nuit" : "jour"}-${n}.webp`;
+  let etape = 12, pretes = false;
+  const montre = () => { image.parentNode.querySelectorAll("source").forEach(x => x.remove()); image.src = adresse(etape); };
+  const precharge = () => { if (pretes) return; pretes = true; ELEMENTS.forEach((_, i) => { new Image().src = adresse(i + 1); }); };
+  const avance = () => {
+    const jour = +curseur.value, total = gains(jour); let n = 0, somme = 0;
+    while (n < ELEMENTS.length && somme + ELEMENTS[n][1] <= total) somme += ELEMENTS[n++][1];
+    const texte = !n ? "Une île vide, et du temps devant toi" : "Dernier ajout : " + ELEMENTS[n - 1][0];
+    curseur.style.setProperty("--p", jour / 63 * 100 + "%"); curseur.setAttribute("aria-valuetext", "Jour " + jour + ". " + texte);
+    $("#ileJour").textContent = "Jour " + jour; $("#ileNom").textContent = texte;
+    if (n !== etape) { etape = n; montre(); }
   };
-  const MODS = [
-    ["home","Accueil","Ta journée, tes séances, tes habitudes et tes prochains events.","Accueil","home-light","L'accueil réunit la semaine, la séance en cours, ce qui arrive et tes habitudes du jour."],
-    ["tasks","Tâches","À faire, en cours, terminé : avance sans rien oublier.","Tâches","tasks-light","Tes tâches avec leur statut et ta progression."],
-    ["habits","Habitudes","Séries, taux sur 30 jours, carte d'assiduité.","Habitudes","habits-light","Le suivi d'habitudes, avec statistiques et classement."],
-    ["notes","Notes","Plusieurs pages de notes, sauvegardées automatiquement.","Notes","notes-light","Le bloc-notes multi-pages, avec compteur de mots."],
-    ["sessions","Séances","Ta semaine de travail, planifiée puis faite.","Séances","sessions-light","Le planning de la semaine, ici rempli en un seul collage #HASHPLAN."],
-    ["carnet","Carnet","Notes, coefficients et moyenne générale.","Carnet","carnet-light","Le carnet de notes calcule ta moyenne pondérée, quel que soit le barème."],
-    ["focus","Focus","Pomodoros « lock in » et ton île à construire.","Focus","focus-light","Le minuteur de focus, tes statistiques et l'aperçu de ton île."]
-  ];
-  const tabs = $("#tabs"), img = $("#modImg");
-  tabs.innerHTML = MODS.map(([id,n,d],i) => `<button class="tab" role="tab" id="t-${id}" aria-selected="${i===0}" data-i="${i}"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[id]}</svg></span><span><b>${n}</b><span>${d}</span></span></button>`).join("");
-  const show = i => {
-    const m = MODS[i];
-    tabs.querySelectorAll(".tab").forEach((t,k) => t.setAttribute("aria-selected", k===i));
-    img.classList.add("fade");
-    setTimeout(() => { img.src = `assets/${m[4]}.jpg`; img.alt = "Module " + m[1]; $("#crumb").textContent = "Fonsai / " + m[3]; $("#modCap").textContent = m[5]; img.classList.remove("fade"); }, 180);
-  };
-  tabs.addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) show(+t.dataset.i); });
-  tabs.addEventListener("keydown", e => {
-    const cur = [...tabs.children].findIndex(t => t.getAttribute("aria-selected") === "true");
-    if (["ArrowDown","ArrowRight"].includes(e.key)) { e.preventDefault(); const n=(cur+1)%MODS.length; show(n); tabs.children[n].focus(); }
-    if (["ArrowUp","ArrowLeft"].includes(e.key)) { e.preventDefault(); const n=(cur-1+MODS.length)%MODS.length; show(n); tabs.children[n].focus(); }
-  });
-  $("#modCap").textContent = MODS[0][5]; img.alt = "Module Accueil";
-
-  /* ---------- brick calculator (same rules as the app) ---------- */
-  const CAT = [["Bambous",60],["Lanterne",75],["Pin bonsaï",90],["Cerisier",120],["Jardin sec",150],["Potager",180],["Torii",240],["Maison de thé",360],["Minka",480],["Cloche",600],["Sanctuaire",900],["Pagode",1400],["Château",2200],["Grand Bouddha",3000]];
-  const fmt = n => Math.round(n).toLocaleString("fr-FR");
-  const mins = $("#mins"), streakOn = $("#streakOn");
-  const gains = days => {
-    const m = +mins.value, pomos = Math.floor(m / 25), cycles = Math.floor(pomos / 4); let tot = 0;
-    for (let d = 1; d <= days; d++) { const mult = streakOn.checked ? 1 + 0.1 * Math.min(5, d - 1) : 1; tot += Math.round(m * mult) + 10 * cycles; }
-    return tot;
-  };
-  const calc = () => {
-    mins.style.setProperty("--p", ((mins.value - 25) / 275 * 100) + "%");
-    const m = +mins.value; $("#minsOut").textContent = m >= 60 ? Math.floor(m/60) + " h" + (m%60 ? " " + (m%60) : "") : m + " min";
-    const w = gains(7), mo = gains(30);
-    $("#wk").textContent = fmt(w); $("#mo").textContent = fmt(mo);
-    $("#unlock").innerHTML = CAT.map(([n,c]) => `<li class="${c <= mo ? "ok" : ""}">${n}<em>${fmt(c)}</em></li>`).join("");
-  };
-  mins.addEventListener("input", calc); streakOn.addEventListener("change", calc); calc();
-
-  /* ---------- #HASHPLAN live parser ---------- */
-  const d0 = new Date(), iso = d => d.toISOString().slice(0,10), plus = n => { const d = new Date(d0); d.setDate(d.getDate()+n); return iso(d); };
-  $("#planText").value = [
-    "#HASHPLAN " + plus(0), "08:30 90 Analyse — chapitre 3", "10:15 15 Pause", "10:30 75 Physique — TD ondes", "14:00-15:30 Anglais — oral blanc", "- 30 Relecture des fiches", "TÂCHE Rendre le DM de maths",
-    "", "#HASHPLAN " + plus(1), "09:00 120 Chimie — révision partiel", "17:00 60 Projet info — binôme"
-  ].join("\n");
-  const pad = n => String(n).padStart(2,"0"), add = (t, m) => { const [h,mi] = t.split(":").map(Number), x = h*60+mi+m; return pad(Math.floor(x/60)%24)+":"+pad(x%60); };
-  const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const parse = () => {
-    const days = []; let cur = null, n = 0;
-    $("#planText").value.split("\n").forEach(raw => {
-      const l = raw.trim(); if (!l) return; let m;
-      if ((m = l.match(/^#HASHPLAN\s+(\d{4}-\d{2}-\d{2})/i))) { cur = { date: m[1], items: [] }; days.push(cur); return; }
-      if (!cur) { cur = { date: plus(0), items: [] }; days.push(cur); }
-      if ((m = l.match(/^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s+(.+)/))) cur.items.push({ t: `${m[1]} – ${m[2]}`, title: m[3] });
-      else if ((m = l.match(/^(\d{1,2}:\d{2})\s+(\d+)\s+(.+)/))) cur.items.push({ t: `${m[1]} – ${add(m[1], +m[2])}`, title: m[3], pause: /^pause\b/i.test(m[3]) });
-      else if ((m = l.match(/^-\s*(\d+)\s+(.+)/))) cur.items.push({ t: `${m[1]} min`, title: m[2], free: true });
-      else if ((m = l.match(/^T[ÂA]CHE\s+(.+)/i))) cur.items.push({ t: "Tâche", title: m[1], task: true });
-      else return;
-      n++;
-    });
-    const label = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-    $("#planOut").innerHTML = days.filter(d => d.items.length).map(d => `<div class="day"><b>${label(d.date)}</b>${d.items.map(i => `<div class="blk ${i.pause ? "pause" : i.task ? "task" : i.free ? "free" : ""}"><time>${esc(i.t)}</time><span>${esc(i.title)}</span></div>`).join("")}</div>`).join("") || '<p class="caption">Écris une ligne comme « 09:00 90 Révisions » pour voir l\'aperçu.</p>';
-    $("#planCount").textContent = n + (n > 1 ? " éléments" : " élément");
-  };
-  let tmr; $("#planText").addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(parse, 120); }); parse();
+  curseur.addEventListener("input", avance); nuit.addEventListener("change", () => { pretes = false; montre(); });
+  new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); precharge(); } }).observe(curseur);
+  avance();
 
   /* ---------- open the app: remember it so the next visit goes straight there ---------- */
   document.querySelectorAll("[data-open]").forEach(a => a.addEventListener("click", () => { try { localStorage.setItem("hp_open_app", "1"); } catch (e) {} }));
