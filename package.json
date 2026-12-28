@@ -1,6 +1,6 @@
 {
   "name": "fonsai",
-  "version": "2.9",
+  "version": "2.10",
   "private": true,
   "description": "Fonsai, visualise your focus.",
   "type": "module",

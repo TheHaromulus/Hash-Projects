@@ -9,6 +9,11 @@
 (function(){
 "use strict";
 var VERSIONS = [
+    { v:"2.10", date:"2026-12-28", title:"Personnaliser en pleine page", items:[
+        "Personnaliser a sa propre page, rangée en cinq catégories : Apparence, Onglets, Aujourd'hui, Planning et Lock in.",
+        "Le mode Lock in s'active maintenant dans Personnaliser.",
+        "Tu vois quels onglets sont dans la barre, dans « Plus » ou masqués.",
+        "Un aperçu montre ta page Aujourd'hui pendant que tu la ranges." ] },
     { v:"2.9", date:"2026-12-28", title:"Fonsai épuré", items:[
         "L'accueil commence par ce que tu as à faire maintenant, à côté de ton île.",
         "Lancer le focus sur une séance prépare tout : il ne reste qu'à démarrer.",
