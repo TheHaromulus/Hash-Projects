@@ -66,11 +66,11 @@ async function open(){
     catch(e){ toast("Impossible d'ouvrir le widget."); return; }
     build(pip); last = ""; tick();
     var iv = pip.setInterval(tick, 250);              // la mini-fenêtre est visible : son minuteur n'est pas ralenti
-    btn.setAttribute("aria-pressed", "true"); btn.textContent = "⧉ Fermer le widget";
+    btn.setAttribute("aria-pressed", "true"); btn.textContent = "Fermer le widget";
     pip.addEventListener("pagehide", function(){
         try { localStorage.setItem(SIZE_KEY, JSON.stringify({ width:pip.innerWidth, height:pip.innerHeight })); } catch(e) {}
         clearInterval(iv); pip = null;
-        btn.setAttribute("aria-pressed", "false"); btn.textContent = "⧉ Widget flottant";
+        btn.setAttribute("aria-pressed", "false"); btn.textContent = "Widget flottant";
     });
 }
 window.focusWidget = open;

@@ -58,10 +58,10 @@ function releaseWake(){ try { if (window.Android && window.Android.keepScreenOn)
 /* requestAnimationFrame est gelé quand l'onglet / l'écran est caché : un timer de secours déclenche la fin à l'heure */
 var endTimer = null;
 function armEnd(){ clearTimeout(endTimer); endTimer = setTimeout(function(){ if (running && Date.now() >= endAt - 50) finish(); else if (running) armEnd(); }, Math.max(0, endAt-Date.now())); }
-function start(){ if (running) return; ensureAudio(); running = true; endAt = Date.now()+remaining*1000; lastSec = -1; $("fo-start").textContent = "Pause"; $("fo-sub").textContent = SUB[mode]; lockWake(); armEnd(); loop(); }
-function pause(){ if (!running) return; running = false; clearTimeout(endTimer); remaining = Math.max(0,(endAt-Date.now())/1000); cancelAnimationFrame(raf); $("fo-start").textContent = "Reprendre"; $("fo-sub").textContent = "En pause"; releaseWake(); draw(); }
+function start(){ if (running) return; ensureAudio(); running = true; endAt = Date.now()+remaining*1000; lastSec = -1; $("fo-start").textContent = "Pause"; $("fo-sub").textContent = SUB[mode]; lockWake(); armEnd(); loop(); root.classList.add("live"); if (st.plan) renderPlan(); if (window.renderHome) window.renderHome(); }
+function pause(){ if (!running) return; running = false; clearTimeout(endTimer); remaining = Math.max(0,(endAt-Date.now())/1000); cancelAnimationFrame(raf); $("fo-start").textContent = "Reprendre"; $("fo-sub").textContent = "En pause"; releaseWake(); draw(); root.classList.remove("live"); if (window.renderHome) window.renderHome(); }
 function setMode(m, keepAuto, dur){
-    cancelAnimationFrame(raf); clearTimeout(endTimer); running = false; mode = m;
+    cancelAnimationFrame(raf); clearTimeout(endTimer); running = false; mode = m; root.classList.remove("live");
     var pb = st.plan && st.plan.blocks[st.plan.idx];
     if (dur == null) dur = (pb && pb.m === m) ? pb.d : settings[m];
     total = remaining = dur*60;
@@ -129,7 +129,7 @@ function planEndTime(){
 }
 function renderPlan(){
     var on = !!st.plan;
-    $("fo-planForm").hidden = on; $("fo-preview").hidden = on; $("fo-active").hidden = !on;
+    $("fo-prep").hidden = on; $("fo-active").hidden = !on;
     document.querySelectorAll("[data-fomode]").forEach(function(b){ b.disabled = on; });
     $("fo-mine").textContent = "Mes réglages ("+settings.focus+" / "+settings.short+")";
     if (!on){ fillSessions(); renderPreview(); return; }
@@ -139,6 +139,7 @@ function renderPlan(){
     $("fo-timeline").innerHTML = p.blocks.map(function(b,i){
         return '<span class="fo-seg '+b.m+(i<p.idx?" done":"")+(i===p.idx?" now":"")+'" style="flex:'+b.d+'" title="'+LABEL[b.m]+' · '+b.d+' min"></span>';
     }).join("");
+    if (!stopArm) $("fo-stop").textContent = fresh() ? "Modifier" : "Arrêter la session";
     var b = p.blocks[p.idx];
     var nf = p.blocks.slice(0,p.idx+1).filter(function(x){ return x.m==="focus"; }).length;
     var tf = p.blocks.filter(function(x){ return x.m==="focus"; }).length;
@@ -194,13 +195,16 @@ function setDuration(min){ min = Math.max(10, Math.round(min||0)); $("fo-h").val
 $("fo-sess").addEventListener("change", function(){ var s = findSession(this.value); if (s) setDuration(s.duration); });
 $("fo-sess").addEventListener("focus", function(){ fillSessions(); });
 $("fo-planForm").addEventListener("submit", function(e){
-    e.preventDefault(); var T = planMinutes(); if (T < 10){ renderPreview(); return; }
+    e.preventDefault(); preparePlan();
+});
+function preparePlan(){
+    var T = planMinutes(); if (T < 10){ renderPreview(); return; }
     var s = findSession($("fo-sess").value);
     st.plan = { blocks:buildPlan(T, rhythm()), idx:0 }; st.cycle = 0;
     if (s) st.plan.sess = { id:s.id, name:s.name };
     save(); ensureAudio(); loadBlock(false);
-    toast("Timers prêts. Appuie sur Démarrer quand tu veux.");
-});
+    $("fo-start").focus({ preventScroll:true });
+}
 /* lien depuis une séance (onglet Séances ou Accueil) : ouvre le Focus, prépare la durée, ne démarre rien */
 window.focusFromSession = function(id){
     var s = findSession(id); if (!s) return;
@@ -210,13 +214,15 @@ window.focusFromSession = function(id){
         if (!confirm("Une session est déjà en cours. L'arrêter pour lier « "+s.name+" » ?")) return;
         st.plan = null; save(); resetStop(); setMode("focus");
     }
-    renderPlan(); fillSessions(id); setDuration(s.duration);
-    toast("Séance liée. Vérifie le rythme puis génère tes timers.");
+    fillSessions(id); setDuration(s.duration); preparePlan();   // tout est prêt : il ne reste qu'à démarrer
 };
 ["fo-h","fo-m","fo-r"].forEach(function(id){ $(id).addEventListener("input", renderPreview); });
 var stopArm = null;
-function resetStop(){ clearTimeout(stopArm); stopArm = null; $("fo-stop").textContent = "Arrêter la session"; $("fo-stop").classList.remove("confirm"); }
+// session préparée mais pas encore commencée : on peut la modifier sans confirmer
+function fresh(){ return !!st.plan && st.plan.idx === 0 && !running && remaining === total; }
+function resetStop(){ clearTimeout(stopArm); stopArm = null; $("fo-stop").textContent = fresh() ? "Modifier" : "Arrêter la session"; $("fo-stop").classList.remove("confirm"); }
 $("fo-stop").onclick = function(){
+    if (fresh()){ var id = st.plan.sess && st.plan.sess.id; st.plan = null; save(); setMode("focus"); renderPlan(); if (id) fillSessions(id); $("fo-prep").open = true; return; }
     if (stopArm){ endPlan(false); return; }
     $("fo-stop").textContent = "Confirmer l'arrêt ?"; $("fo-stop").classList.add("confirm");
     stopArm = setTimeout(resetStop, 4000);

@@ -41,11 +41,12 @@ Scripts de l'app, chargés dans cet ordre :
 | `i18n.js` | Traductions : `i18n.t("clé")`, attributs `data-i18n="clé"` |
 | `core.js` | Stockage, tâches, habitudes, notes, navigation, export/import |
 | `personnaliser.js` | Couleurs, ordre des onglets, préférences |
-| `seances.js` | Planning des séances |
+| `seances.js` | Onglet « Planning » : séances et événements |
 | `focus.js` | Minuteur Pomodoro / session lock in |
-| `carnet.js` | Matières et moyennes |
+| `carnet.js` | Onglet « Moyenne » : matières et notes |
 | `ile.js` | Île zen 3D (Three.js) et économie de briques |
 | `accueil.js` | Vue « Aujourd'hui » |
+| `menu.js` | Menu « Plus » et fenêtre « Compte et sauvegarde » |
 | `synchro.js` | Compte et synchro (Supabase) |
 
 Ce sont des **scripts classiques** qui partagent des variables globales (et sont appelés par des

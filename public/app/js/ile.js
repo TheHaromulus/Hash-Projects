@@ -151,7 +151,7 @@ function init(){
 function setMode(m){ var p = PRE[m];
   tgt = { sun:new THREE.Vector3().fromArray(p.sun), sunC:C(p.sunC), sunI:p.sunI, hs:C(p.hs), hg:C(p.hg), hi:p.hi, exp:p.exp, fog:C(p.fog), fall:C(p.fall), night:p.night,
           skyT:new THREE.Color(p.skyT), skyH:new THREE.Color(p.skyH), skyB:new THREE.Color(p.skyB), shaft:p.shaft, cloud:C(p.cloud) }; }
-function mount(){ if (!ready) return; var host = inBig ? $("isl-big") : $("isl-mini"); if (renderer.domElement.parentNode !== host) host.appendChild(renderer.domElement);
+function mount(){ if (!ready) return; wakeHome(4000); var host = inBig ? $("isl-big") : $("isl-mini"); if (renderer.domElement.parentNode !== host) host.appendChild(renderer.domElement);
   controls.enabled = inBig; if (!inBig) { marker.visible = false; ring.visible = false; } resize();
   if (inBig) { camera.position.setLength(camDist()); controls.update(); } }
 // entrée en scène : la caméra descend du ciel en tournant et se pose sur l'île (on peut l'interrompre d'un clic)
@@ -168,7 +168,8 @@ function stepGlide(dt){ var a = reduce ? 1 : 1 - Math.exp(-3.6 * dt), v = camera
 function endIntro(){ intro = null; lastTouch = clock.elapsedTime; if (inBig) { controls.enabled = true; controls.update(); } }
 // recul de la caméra : plus loin sur un écran étroit pour que l'île entière reste visible
 function camDist(){ return (13 + S.N * 1.08) * Math.max(1, 1.28 / (camera.aspect || 1)); }
-function resize(){ if (!ready) return; var host = renderer.domElement.parentNode; if (!host) return; var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+var homeUntil = 0; function wakeHome(ms){ homeUntil = Math.max(homeUntil, performance.now() + ms); }
+function resize(){ if (!ready) return; wakeHome(1500); var host = renderer.domElement.parentNode; if (!host) return; var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix();
   if (post) { var pr = renderer.getPixelRatio(); post.rt.setSize(Math.round(w * pr), Math.round(h * pr)); post.mat.uniforms.res.value.set(w * pr, h * pr); var bw = Math.max(2, Math.round(w * pr / 4)), bh = Math.max(2, Math.round(h * pr / 4)); post.b1.setSize(bw, bh); post.b2.setSize(bw, bh); post.bs = [1 / bw, 1 / bh]; } }
 
@@ -745,7 +746,7 @@ function place(k, pop){ if (placed[k]) { scene.remove(placed[k]); delete placed[
   var cs = new THREE.Mesh(shadowGeo, shadowMat); cs.position.y = .011; cs.renderOrder = 1; o.add(cs);   // ombre de contact : le bâtiment touche le sol
   (o.userData.glow || []).forEach(function(gl){ var h = new THREE.Sprite(haloMat); h.position.set(gl[0], gl[1], gl[2]); h.scale.setScalar(gl[3]); inner.add(h); var pl = new THREE.Mesh(poolGeo, poolMat); pl.position.set(gl[0] * 1.3, .035, gl[2] * 1.3); pl.scale.setScalar(gl[3] * 1.9); pl.renderOrder = 3; inner.add(pl); });
   if (pop) { o.userData.pop = clock.elapsedTime; o.scale.setScalar(.01); } scene.add(o); placed[k] = o; }
-function rebuildAll(){ if (!ready) return; Object.keys(placed).forEach(function(k){ scene.remove(placed[k]); }); placed = {};
+function rebuildAll(){ if (!ready) return; wakeHome(2500); Object.keys(placed).forEach(function(k){ scene.remove(placed[k]); }); placed = {};
   if (S.N !== currentN) { buildIsland(); }
   Object.keys(S.tiles).forEach(function(k){ if (inside(k) && !river[k]) place(k, false); }); syncSheep(); decor(); }
 /* ---------- sentiers : chaque bâtiment est relié au pont par le chemin le plus court ---------- */
@@ -874,8 +875,8 @@ function pointer(){ var el = renderer.domElement, down = null;
 /* ---------- boucle ---------- */
 function frame(){
   requestAnimationFrame(frame);
-  var focusVisible = !$("module-focus").hidden && !document.hidden;
-  if (!inBig && !(focusVisible && visibleMini)) { clock.getDelta(); return; }
+  var home = !$("module-home").hidden, shown = !document.hidden && (home ? performance.now() < homeUntil : !$("module-focus").hidden);
+  if (!inBig && !(shown && visibleMini)) { clock.getDelta(); return; }
   var dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime, k = 1 - Math.pow(.02, dt);
   if (Math.floor(t) % 30 === 0 && S.light === "auto") { var lm = lightMode(); if (PRE[lm] && !tgt.sun.equals(new THREE.Vector3().fromArray(PRE[lm].sun))) { setMode(lm); skyClass(); } }
   cur.sun.lerp(tgt.sun, k); cur.sunC.lerp(tgt.sunC, k); cur.hs.lerp(tgt.hs, k); cur.hg.lerp(tgt.hg, k); cur.fog.lerp(tgt.fog, k); cur.fall.lerp(tgt.fall, k);
@@ -949,8 +950,13 @@ function frame(){
 }
 var _pg = null; function petalGeo(){ return _pg || (_pg = new THREE.PlaneGeometry(.04, .028)); }
 
-// la 3D démarre la première fois que le module Focus devient visible
-(function watch(){ var mf = $("module-focus");
-  function check(){ if (!mf.hidden && window.THREE && !ready) init(); }
-  if (window.MutationObserver) new MutationObserver(check).observe(mf, { attributes:true, attributeFilter:["hidden"] }); check(); })();
+// La carte de l'île suit la page : sur l'accueil et dans Focus. Sur l'accueil elle s'anime quelques secondes puis se fige (batterie).
+$("isl-card").addEventListener("pointerenter", function(){ wakeHome(3000); });
+window.placeIsland = function(page){
+  var slot = page === "home" ? $("isl-slot-home") : page === "focus" ? $("isl-slot-focus") : null; if (!slot) return;
+  if ($("isl-card").parentNode !== slot) slot.appendChild($("isl-card"));
+  if (!window.THREE) return;
+  if (ready) { resize(); wakeHome(5000); }
+  else setTimeout(function(){ if (!ready && !slot.closest("[hidden]")) { init(); wakeHome(6000); } }, page === "home" ? 350 : 0);   // la page s'affiche d'abord, la 3D ensuite
+};
 })();

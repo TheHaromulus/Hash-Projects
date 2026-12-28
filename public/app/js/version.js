@@ -9,6 +9,12 @@
 (function(){
 "use strict";
 var VERSIONS = [
+    { v:"2.9", date:"2026-12-28", title:"Fonsai épuré", items:[
+        "L'accueil commence par ce que tu as à faire maintenant, à côté de ton île.",
+        "Lancer le focus sur une séance prépare tout : il ne reste qu'à démarrer.",
+        "Cinq onglets seulement, en bas de l'écran sur téléphone. Notes, Moyenne, thème et compte sont dans « Plus ».",
+        "Séances s'appelle Planning et Carnet s'appelle Moyenne. Tes données ne changent pas.",
+        "Les couleurs de Fonsai partout : crème, vert et nuit." ] },
     { v:"2.8", date:"2026-12-26", title:"Nouvelle île", items:[
         "L'île 3D est redessinée : rivière courbe, herbe au vent, mer de nuages, sentiers qui relient tes bâtiments.",
         "Les bâtiments ont plus de détails, et l'île s'éclaire la nuit.",
