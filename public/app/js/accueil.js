@@ -74,14 +74,13 @@ function renderStats(pl){
 function renderTimeline(pl){
     var H0 = window.hpPref ? window.hpPref("dayStart") : 7;   // début de journée choisi dans « Personnaliser »
     var d = parseDate(sel);
-    $("hm-dayTitle").textContent = (sel === todayStr() ? "Aujourd'hui · " : "") + JOURS_LONG[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()];
+    $("hm-dayTitle").textContent = sel === todayStr() ? "Ta journée" : JOURS_LONG[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()];
     $("hm-events").innerHTML = (pl.events||[]).filter(function(e){ return e.start <= sel && (e.end||e.start) >= sel; })
         .map(function(e){ return '<span class="hm-ev">'+esc(e.title)+'</span>'; }).join("");
 
     var items = (pl.sessions||[]).filter(function(s){ return s.date === sel && s.time && s.status !== "todo"; })
         .map(function(s){ var st = toMin(s.time); return { s:st, e:st + Math.max(15, s.duration||60), ses:s }; })
         .sort(function(a,b){ return a.s - b.s || b.e - a.e; });
-    renderNext(items);
     var tl = $("hm-tl");
 
     // journée vide : un message plutôt qu'une grille vide
@@ -97,14 +96,18 @@ function renderTimeline(pl){
     // la grille commence à la première séance (et va au moins jusqu'à 23h)
     var firstH = items.length ? Math.floor(items[0].s/60) : H0;
     var lastE = items.reduce(function(a,it){ return Math.max(a, it.e); }, 0);
-    var A = fullDay[sel] ? Math.min(H0, firstH) : firstH;
-    var B = Math.min(24, Math.max(H1, Math.ceil(lastE/60)));
+    // aujourd'hui : on part de maintenant ; ce qui est déjà passé se déplie d'un clic
+    var nowH = new Date().getHours(), A = fullDay[sel] ? Math.min(H0, firstH) : sel === todayStr() ? Math.max(firstH, Math.min(nowH, 22)) : firstH;
+    var cur0 = !fullDay[sel] && sel === todayStr() ? items.filter(function(it){ return it.e > A*60 && it.s < A*60; })[0] : null;
+    if (cur0) A = Math.floor(cur0.s/60);                 // séance en cours : visible en entier
+    var endH = Math.ceil(lastE/60), B = Math.min(24, fullDay[sel] ? Math.max(H1, endH) : Math.max(endH + 1, A + 4));
+    var past = items.filter(function(it){ return it.e <= A*60; }).length;
+    if (past) items = items.filter(function(it){ return it.e > A*60; });
     if (B <= A) B = Math.min(24, A + 1);
 
     var html = "";
     for (var h = A; h <= B; h++) {
         html += '<div class="hm-hour" style="top:'+((h-A)*PX)+'px"><span>'+pad(h % 24)+':00</span></div>';
-        if (h < B) html += '<div class="hm-hour half" style="top:'+((h-A)*PX+PX/2)+'px"></div>';
     }
     for (var m = A*60; m < B*60; m += 30)
         html += '<button type="button" class="hm-slot" data-time="'+hhmm(m % 1440)+'" style="top:'+((m-A*60)/60*PX+1)+'px;height:'+(PX/2-2)+'px" aria-label="Ajouter une séance à '+hhmm(m % 1440)+'">+ '+hhmm(m % 1440)+'</button>';
@@ -126,26 +129,33 @@ function renderTimeline(pl){
         var now = new Date(), nm = now.getHours()*60 + now.getMinutes();
         if (nm >= A*60 && nm <= B*60) html += '<div class="hm-now" style="top:'+((nm-A*60)/60*PX)+'px"></div>';
     }
-    var earlier = A > Math.min(H0, firstH) ? '<button type="button" class="hm-earlier" data-full="1">↑ Afficher depuis '+H0+'h</button>' : '';
+    var earlier = fullDay[sel] ? '' : '<button type="button" class="hm-earlier" data-full="1">Voir toute la journée' + (past ? ' · ' + past + ' séance' + (past>1?'s':'') + ' plus tôt' : '') + '</button>';
     tl.style.height = ((B-A)*PX) + "px";
     tl.innerHTML = html;
     $("hm-earlierWrap").innerHTML = earlier;
 }
 
-/* carte « séance en cours / prochaine séance » (aujourd'hui seulement) */
-function renderNext(items){
-    var el = $("hm-next");
-    if (sel !== todayStr()) { el.innerHTML = ""; return; }
-    var now = new Date(), nm = now.getHours()*60 + now.getMinutes();
-    var list = items.filter(function(it){ return it.ses.kind !== "pause" && it.ses.status !== "done"; });
-    var cur = list.filter(function(it){ return it.s <= nm && nm < it.e; })[0];
-    var nxt = cur || list.filter(function(it){ return it.s > nm; })[0];
-    if (!nxt) { el.innerHTML = ""; return; }
-    var s = nxt.ses, w;
-    if (cur) w = "jusqu'à " + hhmm(nxt.e % 1440) + " · encore " + dur(nxt.e - nm);
-    else w = s.time + " · dans " + dur(nxt.s - nm);
-    el.innerHTML = '<button type="button" class="hm-next'+(cur?" now":"")+'" data-sess="'+s.id+'">'+
-        '<span class="k">'+(cur?"En cours":"Prochaine")+'</span><span class="nm">'+esc(s.name)+'</span><span class="w">'+w+'</span></button>';
+/* « Maintenant » : ce qu'il y a à faire tout de suite, et un seul bouton */
+function renderNext(pl){
+    var el = $("hm-next"), today = todayStr(), now = new Date(), nm = now.getHours()*60 + now.getMinutes();
+    var L = window.focusLive ? window.focusLive() : null, k, title, sub, btn;
+    var all = (pl.sessions||[]).filter(function(s){ return s.date === today && s.kind !== "pause" && s.status !== "todo"; });
+    var list = all.filter(function(s){ return s.time && s.status !== "done"; })
+        .map(function(s){ var st = toMin(s.time); return { s:st, e:st + Math.max(15, s.duration||60), ses:s }; }).sort(function(a,b){ return a.s - b.s; });
+    var cur = list.filter(function(it){ return it.s <= nm && nm < it.e; })[0], nxt = cur || list.filter(function(it){ return it.s > nm; })[0];
+    var late = !nxt && list.length ? list[list.length-1] : null, it = nxt || late;
+    if (L && L.running) { k = L.label + " en cours"; title = "Encore " + Math.max(1, Math.ceil(L.left/60)) + " min"; sub = "Ton île grandit pendant ce temps."; btn = '<button type="button" class="now-go" data-gofocus="1">Revenir au chrono</button>'; }
+    else if (it) {
+        k = cur ? "En ce moment" : late ? "Encore à faire" : "Ensuite, à " + it.ses.time; title = it.ses.name;
+        sub = cur ? "Jusqu'à " + hhmm(it.e % 1440) + ", encore " + dur(it.e - nm) : late ? "Prévu à " + it.ses.time + ", " + dur(it.ses.duration||0) : "Dans " + dur(it.s - nm) + ", pour " + dur(it.ses.duration||0);
+        btn = '<button type="button" class="now-go" data-sfocus="'+it.ses.id+'">Lancer le focus</button><button type="button" class="now-alt" data-sdone="'+it.ses.id+'">C\'est fait</button>';
+    } else {
+        k = all.length ? "Séances du jour" : "Aujourd'hui";
+        title = all.length ? "Tout est fait" : "Rien de prévu";
+        sub = all.length ? "Souffle un peu, ou fais grandir ton île." : "Une minute de focus, une brique pour ton île.";
+        btn = '<button type="button" class="now-go" data-gofocus="1">Lancer un focus</button><button type="button" class="now-alt" data-newsess="1">Ajouter une séance</button>';
+    }
+    el.innerHTML = '<span class="now-k">'+esc(k)+'</span><h2>'+esc(title)+'</h2><p>'+esc(sub)+'</p><div class="now-btns">'+btn+'</div>';
 }
 
 function renderSide(pl){
@@ -187,7 +197,7 @@ function renderUpcoming(pl){
             '<span class="hm-upd"><b>'+d.getDate()+'</b><span>'+MO[d.getMonth()]+'</span></span>'+
             '<span class="hm-upt"><b>'+esc(e.title)+'</b><span>'+range+'</span></span>'+
             '<span class="hm-upc">'+cd+'</span></button>';
-    }).join("") : '<div class="hm-empty">Aucun event prévu. Ajoute tes partiels, rendus, matchs…</div>';
+    }).join("") : '<div class="hm-empty">Rien pour l\'instant. Ajoute tes partiels, rendus, matchs…</div>';
 }
 function renderHomeHabits(){
     var hs = activeHabitsOn(sel), skip = isSkipped(sel);
@@ -196,16 +206,16 @@ function renderHomeHabits(){
     if (skip) { $("hm-habits").innerHTML = '<div class="hm-empty">Jour ignoré.</div>'; return; }
     $("hm-habits").innerHTML = hs.length ? hs.map(function(h){
         var y = isChecked(sel, h.id), n = isNo(sel, h.id);
-        return '<div class="hm-item hm-hab'+(y?" done":"")+(n?" no":"")+'"><span class="yn">'+
+        return '<div class="hm-item hm-hab'+(y?" done":"")+(n?" no":"")+'">'+
             '<button type="button" class="hm-check" data-hyes="'+h.id+'" aria-label="Fait" aria-pressed="'+y+'">'+(y?"✓":"")+'</button>'+
-            '<button type="button" class="hm-check hm-no" data-hno="'+h.id+'" aria-label="Pas fait" aria-pressed="'+n+'">✕</button></span>'+
-            '<span class="t">'+esc(h.name)+'</span><span class="m">'+(habitStreak(h.id) ? habitStreak(h.id)+" j" : "")+'</span></div>';
+            '<span class="t">'+esc(h.name)+'</span><span class="m">'+(habitStreak(h.id) ? habitStreak(h.id)+" j" : "")+'</span>'+
+            '<button type="button" class="hm-check hm-no" data-hno="'+h.id+'" title="Pas fait" aria-label="Pas fait" aria-pressed="'+n+'">✕</button></div>';
     }).join("") : '<div class="hm-empty">Aucune habitude active.</div>';
 }
 function renderHome(){
     if ($("module-home").hidden) return;
     var pl = planner();
-    renderWeek(pl); renderStats(pl); renderTimeline(pl); renderSide(pl); renderUpcoming(pl); renderHomeHabits();
+    renderNext(pl); renderWeek(pl); renderStats(pl); renderTimeline(pl); renderSide(pl); renderUpcoming(pl); renderHomeHabits();
 }
 window.renderHome = renderHome;
 
@@ -214,11 +224,13 @@ home.addEventListener("click", function(e){
     var b = e.target.closest("button, .hm-blk"); if (!b) return;
     var ds = b.dataset;
     if (b.id === "hm-evAdd") { if (window.plannerNewEvent) window.plannerNewEvent(sel); return; }
+    if (b.id === "isl-card") return;
     if (ds.goday) { sel = ds.goday; renderHome(); window.scrollTo({ top:0, behavior:"smooth" }); return; }
     if (ds.day) { sel = ds.day; renderHome(); }
     else if (ds.week) { sel = addDays(sel, +ds.week); renderHome(); }
     else if (ds.today) { sel = todayStr(); renderHome(); }
     else if (ds.time) { if (window.plannerNewAt) window.plannerNewAt(sel, ds.time); }
+    else if (ds.gofocus) switchModule("focus");
     else if (ds.sfocus) { if (window.focusFromSession) window.focusFromSession(ds.sfocus); }
     else if (ds.sdone) { if (window.plannerToggleDone) window.plannerToggleDone(ds.sdone); renderHome(); }
     else if (ds.task) { toggleDone(+ds.task); renderHome(); }
@@ -363,9 +375,4 @@ setInterval(tick, 60000);
 document.addEventListener("visibilitychange", function(){ if (!document.hidden) tick(); });
 
 switchModule("home");
-// fait défiler jusqu'à l'heure actuelle si elle est sous la ligne de flottaison
-setTimeout(function(){
-    var n = home.querySelector(".hm-now");
-    if (n) { var r = n.getBoundingClientRect(); if (r.top > window.innerHeight - 80) window.scrollTo({ top: window.scrollY + r.top - window.innerHeight/2 }); }
-}, 50);
 })();

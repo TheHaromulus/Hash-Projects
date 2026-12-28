@@ -267,8 +267,6 @@ function renderTaskList() {
         container.innerHTML = `<div class="empty">${tasks.length ? "Aucune tâche dans cette catégorie." : "Aucune tâche pour le moment.<br>Ajoute quelque chose à faire."}</div>`;
         return;
     }
-    const labels = { todo:"À faire", doing:"En cours", done:"Done" };
-    const classes = { todo:"todo", doing:"doing", done:"completed" };
     container.innerHTML = visible.map(t => {
         const late = t.date && t.date < today && t.status !== "done";
         return `
@@ -277,11 +275,10 @@ function renderTaskList() {
             <div>
                 <div class="task-title">${escapeHtml(t.text)}</div>
                 <div class="meta">
-                    <span class="badge ${classes[t.status]}">${labels[t.status]}</span>
-                    <select onchange="changeStatus(${t.id}, this.value)">
+                    <select class="st-${t.status}" aria-label="Statut" onchange="changeStatus(${t.id}, this.value)">
                         <option value="todo" ${t.status==="todo"?"selected":""}>À faire</option>
                         <option value="doing" ${t.status==="doing"?"selected":""}>En cours</option>
-                        <option value="done" ${t.status==="done"?"selected":""}>Done</option>
+                        <option value="done" ${t.status==="done"?"selected":""}>Terminée</option>
                     </select>
                     <button type="button" class="task-date-btn ${late ? "late" : ""}" onclick="pickTaskDate(${t.id}, this)" title="${t.date ? dpFormat(t.date) : "Assigner à un jour"}">${t.date ? (late ? "En retard · " : "") + dueLabel(t.date) : "+ Échéance"}</button>
                 </div>
@@ -326,13 +323,10 @@ function renderTaskStats() {
     const doing = tasks.filter(t => t.status === "doing").length;
     const done = tasks.filter(t => t.status === "done").length;
     const total = tasks.length;
-    const progress = total ? Math.round(done / total * 100) : 0;
     document.getElementById("todoCount").textContent = todo;
     document.getElementById("doingCount").textContent = doing;
     document.getElementById("doneCount").textContent = done;
-    document.getElementById("totalCount").textContent = `${total} tâche${total > 1 ? "s" : ""}`;
-    document.getElementById("progressText").textContent = `${progress}%`;
-    document.getElementById("progressBar").style.width = `${progress}%`;
+    document.getElementById("totalCount").textContent = total;
 }
 function renderTaskHistory() {
     const container = document.getElementById("history");
@@ -566,7 +560,12 @@ function openHabitStats(habitId){
         ${worst >= 0 && filled.length ? `<p class="hint">Ton jour le plus faible : <b>${WDL[worst]}</b>.</p>` : ""}
         <h3 class="hs-h">5 dernières semaines</h3>
         <div class="hcal">${cal}</div>
-        <div class="heat-legend hs-legend"><i class="hd yes"></i>fait <i class="hd no"></i>non <i class="hd"></i>pas rempli <i class="hd skip"></i>ignoré</div>`;
+        <div class="heat-legend hs-legend"><i class="hd yes"></i>fait <i class="hd no"></i>non <i class="hd"></i>pas rempli <i class="hd skip"></i>ignoré</div>
+        <div class="hs-acts">
+            <button type="button" class="btn-ghost" onclick="closeHabitStats();renameHabit('${h.id}')">Renommer</button>
+            <button type="button" class="btn-ghost" onclick="closeHabitStats();togglePause('${h.id}')">${h.active === false ? "Réactiver" : "Mettre en pause"}</button>
+            <button type="button" class="btn-ghost danger" onclick="closeHabitStats();deleteHabit('${h.id}')">Supprimer</button>
+        </div>`;
     document.getElementById("hs-overlay").hidden = false;
 }
 function closeHabitStats(){ document.getElementById("hs-overlay").hidden = true; }
@@ -637,8 +636,9 @@ function renderHabitList(){
         const pausedBadge = h.active === false ? `<span class="badge paused">En pause</span>` : "";
         const streakBadge = streak > 0 ? `<span class="badge streak">${streak} j</span>` : "";
         const checkBtn = (h.active === false || isSkipped(currentDate))
-            ? `<div class="yn"><div class="check" style="opacity:.3"></div></div>`
-            : `<div class="yn"><button class="check" title="Fait" aria-label="Fait" aria-pressed="${checked}" onclick="toggleHabitToday('${h.id}')">${checked?"✓":""}</button><button class="check check-no" title="Pas fait" aria-label="Pas fait" aria-pressed="${no}" onclick="toggleHabitNo('${h.id}')">✕</button></div>`;
+            ? `<div class="check" style="opacity:.3"></div>`
+            : `<button class="check" title="Fait" aria-label="Fait" aria-pressed="${checked}" onclick="toggleHabitToday('${h.id}')">${checked?"✓":""}</button>`;
+        const noBtn = (h.active === false || isSkipped(currentDate)) ? "" : `<button class="check check-no" title="Pas fait" aria-label="Pas fait" aria-pressed="${no}" onclick="toggleHabitNo('${h.id}')">✕</button>`;
         return `
         <div class="task habit-row ${checked ? "checked" : ""} ${no ? "said-no" : ""} ${isSkipped(currentDate) ? "skipped" : ""}">
             ${checkBtn}
@@ -651,6 +651,7 @@ function renderHabitList(){
                 <button class="icon-btn" title="Renommer" onclick="renameHabit('${h.id}')">✎</button>
                 <button class="delete" title="Supprimer" onclick="deleteHabit('${h.id}')">×</button>
             </div>
+            ${noBtn}
         </div>`;
     }).join("");
 }
@@ -880,9 +881,8 @@ function switchModule(name){
     { const rv = document.getElementById("module-revisions"); if (rv) rv.hidden = name !== "revisions"; }
     document.querySelectorAll(".module-btn").forEach(b => b.classList.toggle("active", b.dataset.module === name));
     document.getElementById("page-title").textContent = i18n.t(MODULE_META[name].title);
-    { const eb = document.getElementById("eyebrow"), home = document.createElement("a");
-      home.className = "eyebrow-home"; home.href = "/?accueil"; home.title = "Retour au site"; home.textContent = i18n.t("app.name");
-      eb.textContent = ""; eb.append(home, " / " + i18n.t(MODULE_META[name].label)); }
+    document.getElementById("module-home").parentNode.dataset.page = name;   // l'accueil affiche la date, les autres pages non
+    if (window.placeIsland) window.placeIsland(name);
     if (name === "habits") renderHabitsModule();
     if (name === "notes") renderNotesModule();
     if (name === "home" && window.renderHome) window.renderHome();
@@ -961,7 +961,7 @@ document.getElementById("file-import").addEventListener("change", e => {
    INIT
    ======================================================================== */
 document.getElementById("date").textContent =
-    new Date().toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+    new Date().toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" });
 
 renderTasksModule();
 

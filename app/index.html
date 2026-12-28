@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fonsai">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/styles/app.css">
 </head>
 <body>
@@ -24,31 +24,37 @@
         <span class="lockin-streak" id="lockinStreak"></span>
         <button type="button" class="lockin-off" id="lockinOff">Quitter</button>
     </div>
-    <header>
-        <div>
-            <div class="eyebrow" id="eyebrow"><a class="eyebrow-home" href="/?accueil" title="Retour au site">Fonsai</a> / Accueil</div>
-            <h1 id="page-title">Aujourd'hui</h1>
-        </div>
-        <div class="head-actions">
-            <div class="date" id="date"></div>
-            <button class="lock-btn lockin-btn" id="lockinBtn" type="button" aria-pressed="false" title="Activer le mode Lock in">Lock in</button>
-            <button class="lock-btn" id="themeBtn" onclick="cycleTheme()">Thème : auto</button>
-            <button class="lock-btn" id="pzBtn" type="button" data-i18n="header.customize">Personnaliser</button>
-        </div>
-    </header>
 
-    <nav class="topnav">
-        <button class="module-btn home-btn active" data-module="home" title="Accueil" aria-label="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg></button>
+    <nav class="topnav" aria-label="Navigation">
+        <a class="brand" href="/?accueil" title="Retour au site"><img src="/favicon.svg" alt="" width="28" height="28"><span>Fonsai</span></a>
         <div class="modules">
+            <button class="module-btn home-btn active" data-module="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg><span class="lbl" data-i18n="module.home">Aujourd'hui</span></button>
             <button class="module-btn" data-module="tasks" title="Tâches" aria-label="Tâches" data-i18n-title="module.tasks" data-i18n-aria="module.tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span class="lbl" data-i18n="module.tasks">Tâches</span></button>
             <button class="module-btn" data-module="habits" title="Habitudes" aria-label="Habitudes" data-i18n-title="module.habits" data-i18n-aria="module.habits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 0 1 13.2-4.9"/><path d="M18 3.5v4h-4"/><path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9"/><path d="M6 20.5v-4h4"/></svg><span class="lbl" data-i18n="module.habits">Habitudes</span></button>
             <button class="module-btn" data-module="notes" title="Notes" aria-label="Notes" data-i18n-title="module.notes" data-i18n-aria="module.notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5l4 4v13H6z"/><path d="M14 3.5v4.5h4.5"/><path d="M9 13h6.5M9 16.5h4.5"/></svg><span class="lbl" data-i18n="module.notes">Notes</span></button>
-            <button class="module-btn" data-module="sessions" title="Séances" aria-label="Séances" data-i18n-title="module.sessions" data-i18n-aria="module.sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="lbl" data-i18n="module.sessions">Séances</span></button>
-            <button class="module-btn" data-module="carnet" title="Carnet" aria-label="Carnet" data-i18n-title="module.carnet" data-i18n-aria="module.carnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20V11M12 20V4.5M18.5 20v-6.5"/></svg><span class="lbl" data-i18n="module.carnet">Carnet</span></button>
+            <button class="module-btn" data-module="sessions" title="Planning" aria-label="Planning" data-i18n-title="module.sessions" data-i18n-aria="module.sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="lbl" data-i18n="module.sessions">Séances</span></button>
+            <button class="module-btn" data-module="carnet" title="Moyenne" aria-label="Moyenne" data-i18n-title="module.carnet" data-i18n-aria="module.carnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20V11M12 20V4.5M18.5 20v-6.5"/></svg><span class="lbl" data-i18n="module.carnet">Carnet</span></button>
             <button class="module-btn" data-module="focus" title="Focus" aria-label="Focus" data-i18n-title="module.focus" data-i18n-aria="module.focus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.5 2M10 2.5h4"/></svg><span class="lbl" data-i18n="module.focus">Focus</span></button>
             <button class="module-btn" data-module="revisions" title="Révisions" aria-label="Révisions" data-i18n-title="module.revisions" data-i18n-aria="module.revisions" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c2.7-1.3 5.3-1.3 8 0v13c-2.7-1.3-5.3-1.3-8 0z"/><path d="M12 6.5c2.7-1.3 5.3-1.3 8 0v13c-2.7-1.3-5.3-1.3-8 0z"/></svg><span class="lbl" data-i18n="module.revisions">Révisions</span></button>
         </div>
+        <div class="head-actions">
+            <button class="lock-btn lockin-btn" id="lockinBtn" type="button" aria-pressed="false" title="Activer le mode Lock in">Lock in</button>
+            <div class="more-wrap">
+                <button class="lock-btn more-btn" id="moreBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu">Plus</button>
+                <div class="more-menu" id="moreMenu" hidden>
+                    <div class="more-mods" id="moreMods"></div>
+                    <button type="button" class="more-item" id="themeBtn" onclick="cycleTheme()">Thème : auto</button>
+                    <button type="button" class="more-item" id="pzBtn" data-i18n="header.customize">Personnaliser</button>
+                    <button type="button" class="more-item" id="acctBtn">Compte et sauvegarde</button>
+                </div>
+            </div>
+        </div>
     </nav>
+
+    <header>
+        <h1 id="page-title">Aujourd'hui</h1>
+        <div class="date" id="date"></div>
+    </header>
 
     <!-- ===================== MODULE : RÉVISIONS (perso) ===================== -->
     <div id="module-revisions" hidden><div id="rv-root"></div></div>
@@ -56,7 +62,11 @@
     <!-- ===================== MODULE : TÂCHES ===================== -->
     <!-- ===================== MODULE : ACCUEIL ===================== -->
     <div id="module-home">
-        <div class="hm-top panel">
+        <section class="now" aria-label="Maintenant">
+            <div class="now-txt" id="hm-next"></div>
+            <div class="now-isl" id="isl-slot-home"></div>
+        </section>
+        <div class="hm-top">
             <div class="hm-week" id="hm-week"></div>
             <div class="hm-stats" id="hm-stats"></div>
         </div>
@@ -65,18 +75,16 @@
                 <div class="hm-planhead">
                     <div>
                         <h2 id="hm-dayTitle"></h2>
-                        <span class="count">Clique sur un créneau pour ajouter une séance</span>
                     </div>
                     <button type="button" class="btn-ghost hm-pastebtn" id="hm-pasteBtn">Coller un planning</button>
                 </div>
-                <div id="hm-next"></div>
                 <div id="hm-events"></div>
                 <div id="hm-earlierWrap"></div>
                 <div class="hm-tl" id="hm-tl"></div>
             </section>
             <div class="hm-side">
             <section class="panel hm-up" id="hm-sec-up">
-                <div class="section-title"><h2>À venir</h2><button type="button" class="hm-evadd" id="hm-evAdd">+ Event</button></div>
+                <div class="section-title"><h2>À venir</h2><button type="button" class="hm-evadd" id="hm-evAdd">+ Ajouter</button></div>
                 <div class="hm-uplist" id="hm-up"></div>
             </section>
             <section class="panel" id="hm-sec-habits">
@@ -84,7 +92,7 @@
                 <div class="hm-list" id="hm-habits"></div>
             </section>
             <aside class="panel" id="hm-sec-notime">
-                <div class="section-title"><h2>Sans heure</h2><span class="count" id="hm-sideCount"></span></div>
+                <div class="section-title"><h2>À faire</h2><span class="count" id="hm-sideCount"></span></div>
                 <div class="hm-list" id="hm-list"></div>
                 <form class="hm-add" id="hm-addTask">
                     <input type="text" id="hm-taskInput" maxlength="120" placeholder="Ajouter une tâche…">
@@ -103,10 +111,10 @@
             </div>
 
             <div class="filters">
-                <button class="filter active" data-filter="all" onclick="setTaskFilter('all')">Toutes</button>
-                <button class="filter" data-filter="todo" onclick="setTaskFilter('todo')">À faire</button>
-                <button class="filter" data-filter="doing" onclick="setTaskFilter('doing')">En cours</button>
-                <button class="filter" data-filter="done" onclick="setTaskFilter('done')">Done</button>
+                <button class="filter active" data-filter="all" onclick="setTaskFilter('all')">Toutes <i id="totalCount">0</i></button>
+                <button class="filter" data-filter="todo" onclick="setTaskFilter('todo')">À faire <i id="todoCount">0</i></button>
+                <button class="filter" data-filter="doing" onclick="setTaskFilter('doing')">En cours <i id="doingCount">0</i></button>
+                <button class="filter" data-filter="done" onclick="setTaskFilter('done')">Terminées <i id="doneCount">0</i></button>
                 <select id="taskSort" class="task-sort" onchange="setTaskSort(this.value)" aria-label="Trier">
                     <option value="manual">Ordre perso</option>
                     <option value="date">Par échéance</option>
@@ -117,24 +125,6 @@
         </main>
 
         <aside class="panel">
-            <div class="section-title">
-                <h2>Vue d'ensemble</h2>
-                <span class="count" id="totalCount">0 tâches</span>
-            </div>
-
-            <div class="stats">
-                <div class="stat"><strong id="todoCount">0</strong><span>À faire</span></div>
-                <div class="stat"><strong id="doingCount">0</strong><span>En cours</span></div>
-                <div class="stat"><strong id="doneCount">0</strong><span>Terminées</span></div>
-            </div>
-
-            <div style="margin-bottom:25px;">
-                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
-                    <span>Progression</span><span id="progressText">0%</span>
-                </div>
-                <div class="progress"><div id="progressBar"></div></div>
-            </div>
-
             <div class="section-title">
                 <h2>Historique</h2>
                 <button class="clear" onclick="clearHistory()">Effacer</button>
@@ -280,27 +270,6 @@
     <!-- ===================== MODULE : FOCUS (Pomodoro) ===================== -->
     <div class="layout" id="module-focus" data-mode="focus" hidden>
         <main class="panel fo-timer" aria-label="Minuteur">
-            <div class="fo-planner">
-                <h2>Session lock in</h2>
-                <form class="fo-planrow" id="fo-planForm">
-                    <label>Durée totale
-                        <span class="fo-dur"><input type="number" id="fo-h" min="0" max="12" value="2" aria-label="Heures"> h
-                        <input type="number" id="fo-m" min="0" max="59" step="5" value="0" aria-label="Minutes"> min</span>
-                    </label>
-                    <label>Séance liée
-                        <select id="fo-sess" aria-label="Séance à lier au focus"><option value="">Aucune</option></select>
-                    </label>
-                    <label>Rythme
-                        <select id="fo-r">
-                            <option value="mine" id="fo-mine">Mes réglages</option>
-                            <option value="25">25 / 5 (classique)</option>
-                            <option value="50">50 / 10 (deep work)</option>
-                            <option value="90">90 / 20 (ultradien)</option>
-                        </select>
-                    </label>
-                    <button class="fo-gen" type="submit">Générer mes timers</button>
-                </form>
-                <div class="fo-preview" id="fo-preview"></div>
                 <div class="fo-active" id="fo-active" hidden>
                     <div class="fo-link" id="fo-link" hidden></div>
                     <div class="fo-timeline" id="fo-timeline"></div>
@@ -310,8 +279,6 @@
                         <button class="fo-stop" id="fo-stop" type="button">Arrêter la session</button>
                     </div>
                 </div>
-            </div>
-
             <div class="fo-modes" role="group" aria-label="Mode">
                 <button type="button" data-fomode="focus" aria-pressed="true">Focus</button>
                 <button type="button" data-fomode="short" aria-pressed="false">Pause courte</button>
@@ -334,7 +301,29 @@
                 <button type="button" class="fo-btn primary" id="fo-start">Démarrer</button>
                 <button type="button" class="fo-btn" id="fo-skip" title="Passer (S)">Passer</button>
             </div>
-            <button type="button" class="fo-widget" id="fo-widget" title="Chrono flottant, toujours au-dessus des autres fenêtres (W)">⧉ Widget flottant</button>
+            <details class="fo-prep" id="fo-prep">
+                <summary>Préparer une longue session</summary>
+                <form class="fo-planrow" id="fo-planForm">
+                    <label>Durée totale
+                        <span class="fo-dur"><input type="number" id="fo-h" min="0" max="12" value="2" aria-label="Heures"> h
+                        <input type="number" id="fo-m" min="0" max="59" step="5" value="0" aria-label="Minutes"> min</span>
+                    </label>
+                    <label>Séance liée
+                        <select id="fo-sess" aria-label="Séance à lier au focus"><option value="">Aucune</option></select>
+                    </label>
+                    <label>Rythme
+                        <select id="fo-r">
+                            <option value="mine" id="fo-mine">Mes réglages</option>
+                            <option value="25">25 / 5 (classique)</option>
+                            <option value="50">50 / 10 (deep work)</option>
+                            <option value="90">90 / 20 (ultradien)</option>
+                        </select>
+                    </label>
+                    <button class="fo-gen" type="submit">Préparer la session</button>
+                </form>
+                <div class="fo-preview" id="fo-preview"></div>
+            </details>
+            <button type="button" class="fo-widget" id="fo-widget" title="Chrono flottant, toujours au-dessus des autres fenêtres (W)">Widget flottant</button>
             <div class="fo-keys"><kbd>Espace</kbd> démarrer/pause · <kbd>R</kbd> réinitialiser · <kbd>S</kbd> passer · <kbd>W</kbd> widget</div>
         </main>
 
@@ -363,17 +352,19 @@
                     <label class="toggle"><input type="checkbox" id="fo-s-tick"> Tic-tac</label>
                 </div>
             </details>
+            <div id="isl-slot-focus">
             <button type="button" class="isl-card" id="isl-card" aria-label="Entrer dans ton île">
                 <span class="isl-host" id="isl-mini"></span>
                 <span class="isl-foot"><span>Ton île · <b id="isl-bal">0</b> briques</span><span class="go">Entrer →</span></span>
             </button>
+            </div>
         </aside>
     </div>
 
     <!-- ===================== MODULE : SÉANCES ===================== -->
     <div id="module-sessions" hidden>
         <div class="tabs">
-            <button data-pltab="week" class="on">Planning</button>
+            <button data-pltab="week" class="on">Semaine</button>
             <button data-pltab="done">Faites <span class="count" id="plCDone"></span></button>
         </div>
 
@@ -399,7 +390,7 @@
                     <button data-span="4">4 sem.</button>
                     <button data-span="h" id="plSpanH" hidden>Heures</button>
                 </div>
-                <button class="ghost" id="plAddEventBtn">+ Event</button>
+                <button class="ghost" id="plAddEventBtn">+ Événement</button>
                 <button class="ghost" id="plTodayBtn">Aujourd'hui</button>
             </div>
 
@@ -478,11 +469,19 @@
         </div>
     </div>
 
-    <div class="panel data-panel">
-        <div>
-            <p id="sync-text">Tes données sont stockées sur cet appareil. Connecte-toi pour les synchroniser entre ton PC, ton téléphone et l'app.</p>
-            <span class="sync-status" style="margin-top:6px"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Non connecté</span></span>
+    <footer class="ver-foot">
+        <button type="button" class="ver-btn" id="syncFootBtn" title="Compte et sauvegarde"><span class="sync-dot" id="sync-dot"></span> <span id="sync-label">Non connecté</span></button>
+        <button type="button" class="ver-btn" id="ver-btn"><span id="ver-num">Fonsai</span> · Quoi de neuf<i class="ver-dot" id="ver-dot" hidden></i></button>
+    </footer>
+</div>
+
+<div class="hp-overlay" id="acct-overlay" hidden>
+    <div class="hp-modal" role="dialog" aria-modal="true" aria-labelledby="acct-title" style="max-width:440px">
+        <div class="hp-head">
+            <h2 id="acct-title">Compte et sauvegarde</h2>
+            <button type="button" class="hp-x" id="acct-close" aria-label="Fermer">×</button>
         </div>
+        <p id="sync-text">Tes données sont stockées sur cet appareil. Connecte-toi pour les synchroniser entre ton PC, ton téléphone et l'app.</p>
         <div class="data-actions">
             <button id="sync-login-btn">Se connecter</button>
             <button id="sync-now-btn" hidden>Synchroniser</button>
@@ -492,10 +491,6 @@
         </div>
         <input type="file" id="file-import" accept="application/json" hidden>
     </div>
-
-    <footer class="ver-foot">
-        <button type="button" class="ver-btn" id="ver-btn"><span id="ver-num">Fonsai</span> · Quoi de neuf<i class="ver-dot" id="ver-dot" hidden></i></button>
-    </footer>
 </div>
 
 <div class="hp-overlay" id="ver-overlay" hidden>
@@ -595,6 +590,7 @@
 <script src="/app/js/accueil.js"></script>
 <script src="/app/js/revisions.js"></script>
 <script src="/app/js/lockin.js"></script>
+<script src="/app/js/menu.js"></script>
 <script src="/app/js/version.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
 <script src="/app/js/synchro.js"></script>

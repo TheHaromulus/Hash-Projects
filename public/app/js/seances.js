@@ -469,11 +469,11 @@ function buildHourGrid(mon, todayStr, agg){
       var a=tMin(ev.time)/60, b=ev.endTime?tMin(ev.endTime)/60:a+1; if(b<=a) b=a+1; items.push({ a:a, b:b, ev:ev }); });
     hgLanes(items).forEach(function(it){
       var A=Math.max(HG_START,it.a), B=Math.min(HG_END,it.b); if(B<=A) return;
-      var w=100/7/it.n, left=i*100/7+it.lane*w, top=(A-HG_START)*HG_ROW, ht=Math.max(20,(B-A)*HG_ROW-3), short=(B-A)<=1;
+      var w=100/7/it.n, left=i*100/7+it.lane*w, top=(A-HG_START)*HG_ROW, ht=Math.max(20,(B-A)*HG_ROW-3), short=(B-A)<=1, tiny=(B-A)<1;
       if(it.ev){
         layer+='<button type="button" class="hg-ev'+(short?" short":"")+'" data-eid="'+it.ev.id+'" style="left:calc('+left+'% + 2px);width:calc('+w+'% - 4px);top:'+top+'px;height:'+ht+'px"><b>'+esc(it.ev.title)+'</b><small>'+esc(it.ev.time)+(it.ev.endTime?" – "+esc(it.ev.endTime):"")+'</small></button>';
       }else{ var s=it.s, done=s.status==="done";
-        layer+='<div class="hg-s'+(done?" done":"")+(short?" short":"")+(s.kind==="pause"?" pause":"")+'" data-sid="'+s.id+'" style="--c:'+hgColor(s)+';left:calc('+left+'% + 2px);width:calc('+w+'% - 4px);top:'+top+'px;height:'+ht+'px" title="'+esc(s.name)+'">'+
+        layer+='<div class="hg-s'+(done?" done":"")+(short?" short":"")+(tiny?" tiny":"")+(s.kind==="pause"?" pause":"")+'" data-sid="'+s.id+'" style="--c:'+hgColor(s)+';left:calc('+left+'% + 2px);width:calc('+w+'% - 4px);top:'+top+'px;height:'+ht+'px" title="'+esc(s.name)+'">'+
           '<b>'+(done?"✓ ":"")+esc(s.name)+'</b><small>'+esc(s.time)+" · "+durLabel(s.duration)+'</small>'+
           '<span class="hg-acts">'+(!done && s.kind!=="pause" && window.focusFromSession?'<button type="button" class="hg-go" data-go="'+s.id+'" title="Lancer le focus" aria-label="Lancer le focus">▶</button>':'')+
           '<button type="button" class="hg-ok" data-ok="'+s.id+'" title="'+(done?"Remettre à faire":"Valider")+'" aria-label="'+(done?"Remettre à faire":"Valider")+'">'+(done?"↺":"✓")+'</button></span></div>';

@@ -7,11 +7,13 @@
 var KEY = "hashprojects_prefs_v1";
 var COLORS = [["Bleu","#0a84ff"],["Indigo","#5e5ce6"],["Violet","#bf5af2"],["Rose","#ff375f"],["Rouge","#ff453a"],
               ["Orange","#ff9f0a"],["Vert","#30d158"],["Menthe","#00c7be"],["Turquoise","#40c8e0"],["Graphite","#8e8e93"]];
-var MODS = { tasks:"Tâches", habits:"Habitudes", notes:"Notes", sessions:"Séances", carnet:"Carnet", focus:"Focus" };
-var BLOCKS = { up:"À venir", habits:"Habitudes", notime:"Sans heure" };
+var MODS = { tasks:"Tâches", habits:"Habitudes", notes:"Notes", sessions:"Planning", carnet:"Moyenne", focus:"Focus" };
+var BAR = 4;                                   // onglets dans la barre, en plus d'« Aujourd'hui » ; le reste va dans « Plus »
+var OLD_NAV = "tasks,habits,notes,sessions,carnet,focus", OLD_HOME = "up,habits,notime";   // anciens ordres par défaut
+var BLOCKS = { up:"À venir", habits:"Habitudes", notime:"À faire" };
 var STATS = { habits:"Habitudes", focus:"Focus", sessions:"Séances", avg:"Moyenne" };
-var DEF = { accent:null, oled:false, subjectColors:{}, navOrder:["tasks","habits","notes","sessions","carnet","focus"], navHidden:[],
-            homeOrder:["up","habits","notime"], homeHidden:[], showPlan:true, stats:{ habits:true, focus:true, sessions:true, avg:true },
+var DEF = { accent:null, oled:false, subjectColors:{}, navOrder:["focus","sessions","tasks","habits","notes","carnet"], navHidden:[],
+            homeOrder:["notime","habits","up"], homeHidden:[], showPlan:true, stats:{ habits:true, focus:true, sessions:true, avg:true },
             start:"home", weekStart:1, textSize:"normal", dayStart:7, revisions:false };
 var P;
 function norm(d){
@@ -23,6 +25,9 @@ function norm(d){
     // listes : garder les entrées connues, ajouter celles qui manquent
     function fix(list, all){ list = (Array.isArray(list) ? list : []).filter(function(x){ return all.indexOf(x) >= 0; });
         all.forEach(function(x){ if (list.indexOf(x) < 0) list.push(x); }); return list; }
+    // ordre jamais modifié : on passe au nouvel ordre par défaut ; un ordre choisi est gardé
+    if (String(p.navOrder) === OLD_NAV) p.navOrder = DEF.navOrder.slice();
+    if (String(p.homeOrder) === OLD_HOME) p.homeOrder = DEF.homeOrder.slice();
     p.navOrder = fix(p.navOrder, DEF.navOrder); p.homeOrder = fix(p.homeOrder, DEF.homeOrder);
     if (!Array.isArray(p.navHidden)) p.navHidden = []; if (!Array.isArray(p.homeHidden)) p.homeHidden = [];
     p.weekStart = +p.weekStart === 0 ? 0 : 1;
@@ -52,10 +57,14 @@ function applyAll(){
     if (P.oled) root.setAttribute("data-oled", ""); else root.removeAttribute("data-oled");
     document.body.style.zoom = P.textSize === "large" ? "1.12" : P.textSize === "compact" ? "0.92" : "";
     // onglets
-    var box = document.querySelector(".topnav .modules");
-    if (box) P.navOrder.forEach(function(m){ var b = box.querySelector('[data-module="'+m+'"]'); if (b) { box.appendChild(b); b.hidden = P.navHidden.indexOf(m) >= 0; } });
-    // module perso Révisions : en dernier, caché tant qu'il n'est pas activé
-    var rvb = box && box.querySelector('[data-module="revisions"]'); if (rvb) { box.appendChild(rvb); rvb.hidden = !P.revisions; }
+    var box = document.querySelector(".topnav .modules"), more = $("moreMods"), n = 0;
+    function tab(m){ return document.querySelector('.topnav .module-btn[data-module="'+m+'"]'); }
+    if (box && more) P.navOrder.concat("revisions").forEach(function(m){
+        var b = tab(m); if (!b) return;
+        b.hidden = m === "revisions" ? !P.revisions : P.navHidden.indexOf(m) >= 0;   // Révisions : module perso, caché tant qu'il n'est pas activé
+        (b.hidden || n >= BAR ? more : box).appendChild(b);
+        if (!b.hidden) n++;
+    });
     // blocs de l'accueil
     var side = document.querySelector("#module-home .hm-side");
     if (side) P.homeOrder.forEach(function(k){ var s = $("hm-sec-"+k); if (s) { side.appendChild(s); s.hidden = P.homeHidden.indexOf(k) >= 0; } });
@@ -99,13 +108,13 @@ function renderPanel(){
             '<span class="t">'+esc(s.label)+'</span><span class="m">'+(c ? "" : "par défaut")+'</span>'+
             (c ? '<button type="button" class="mv" data-subjreset="'+esc(s.k)+'" aria-label="Couleur par défaut">×</button>' : '')+'</div>'; }).join("")
         : '<div class="hm-empty">Crée des séances : leurs matières apparaîtront ici.</div>';
-    var startOpts = [["home","Accueil"]].concat(P.navOrder.map(function(m){ return [m, MODS[m]]; }));
+    var startOpts = [["home","Aujourd'hui"]].concat(P.navOrder.map(function(m){ return [m, MODS[m]]; }));
     var hours = []; for (var h = 0; h <= 12; h++) hours.push(h);
     $("pz-body").innerHTML =
         '<section class="pz-sec"><h3>Couleur principale</h3><div class="pz-sw">'+sw+'</div>'+
             '<label class="pz-line"><span>Noir pur en thème sombre <small>(écrans OLED)</small></span><input type="checkbox" id="pz-oled" '+(P.oled?"checked":"")+'></label></section>'+
         '<section class="pz-sec"><h3>Couleur par matière</h3><p class="hint">La matière, c\'est le début du nom de la séance (avant « — » ou « : »). « Maths — TD 3 » et « Maths — DM » partagent la même couleur.</p>'+subHtml+'</section>'+
-        '<section class="pz-sec"><h3>Onglets</h3><p class="hint">Coche ceux à afficher, change l\'ordre avec les flèches.</p>'+orderList("navOrder","navHidden",MODS)+'</section>'+
+        '<section class="pz-sec"><h3>Onglets</h3><p class="hint">Les 4 premiers sont dans la barre, les autres dans « Plus ». Change l\'ordre avec les flèches.</p>'+orderList("navOrder","navHidden",MODS)+'</section>'+
         '<section class="pz-sec"><h3>Accueil</h3>'+
             '<label class="pz-row'+(P.showPlan?"":" off")+'"><input type="checkbox" id="pz-plan" '+(P.showPlan?"checked":"")+'><span class="t">Journée (planning)</span></label>'+
             orderList("homeOrder","homeHidden",BLOCKS)+
