@@ -1,0 +1,134 @@
+/* Hallmark · redesign: full · page: accueil · theme: marque Fonsai (couleurs et typos de site.css) · job: try · ton: explicatif, textes d'abord · hero: bande verte, l'écran Aujourd'hui de l'app · nav: celle du site · footer: celui du site */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V4 · weakest: V, la page tient sur les captures ; elles viennent toutes de l'app (scripts/captures-accueil.mjs) */
+/* Page d'accueil seulement. Le socle (couleurs, boutons, barre, pied de page) est dans site.css. */
+:root{
+  --e1:8px; --e2:12px; --e3:16px; --e4:24px; --e5:32px; --e6:48px; --e7:72px; --e8:120px; --e9:168px;
+  --vert:#1e3a2b; --sombre:#0f1a14; --creme:#f4efe6; --creme-2:#c3cfc0; --feuille:#a9cdb6; --filet:rgba(244,239,230,.2);
+}
+
+html,body{overflow-x:clip}
+.nav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none} /* pleine : translucide, elle grisait sur le vert */
+.accueil h1,.accueil h2{min-width:0;text-wrap:balance;overflow-wrap:break-word}
+.accueil h2{font-size:clamp(32px,3.4vw,44px);line-height:1.1;font-weight:700;letter-spacing:-.03em}
+.accueil h3{font-size:22px;line-height:1.3;font-weight:600;letter-spacing:-.015em}
+.accueil p{line-height:1.65}
+.tete{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--e3) var(--e7);align-items:start}
+.tete p{max-width:38em;font-size:18px;color:var(--fg2)}
+.accueil .btn{min-height:48px;padding:0 var(--e4)}
+.accueil .btn:active{transform:translateY(1px)}
+
+/* ---------- ouverture ---------- */
+.ouv{overflow:clip;background:var(--sombre);color:var(--creme)}
+.ouv .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:var(--e6) 56px;align-items:center;min-height:min(720px,calc(100svh - 60px));padding-top:var(--e6);padding-bottom:var(--e6)}
+.ouv h1{font-size:clamp(38px,3.9vw,56px);line-height:1.05;font-weight:700;letter-spacing:-.035em}
+.pres p{margin-top:var(--e4);font-size:18px}
+.pres .choix{margin-top:var(--e5)}
+.pres .petit{margin-top:var(--e2);font-size:15px;color:var(--creme-2)}
+.choix{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e1) var(--e4)}
+.lien{display:inline-flex;align-items:center;min-height:48px;font-weight:600;text-underline-offset:4px;text-decoration-thickness:1px}
+.ouv .btn,.fin .btn{background:var(--creme);color:var(--vert)}
+.ouv .btn:hover,.fin .btn:hover{background:var(--creme-2)}
+.ouv picture img{display:block;width:100%;height:auto;border-radius:20px}
+.ouv :focus-visible,.fin :focus-visible,.ile :focus-visible{outline-color:var(--creme)}
+
+/* ---------- comment ça marche ---------- */
+.outils{padding:var(--e8) 0}
+.outils.vert{padding-top:var(--e7);background:var(--sombre);color:var(--creme)}
+.vert .tete p,.vert .semaine p{color:var(--creme-2)}
+.outils img{display:block;width:100%;height:auto}
+.outils h3{font-size:30px;line-height:1.2;letter-spacing:-.03em;font-weight:700}
+.outils p{color:var(--fg2)}
+.semaine{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e3) var(--e7);margin-top:var(--e7)}
+.semaine h3,.semaine picture{grid-column:1/-1}
+.semaine picture{margin-top:var(--e4)}
+.semaine img{width:calc(100% + 4px);max-width:none;margin-left:-2px} .focus img{width:calc(100% + 8px);max-width:none;margin-left:-4px}
+
+.focus{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:var(--e6) 88px;align-items:center;margin-top:var(--e8);padding:64px 72px;border-radius:28px;background:var(--vert);color:var(--creme)}
+.focus p{margin-top:var(--e3);color:var(--creme-2)}
+.focus dl{margin:var(--e4) 0}
+.focus dl div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:var(--e2);padding:var(--e2) 0;border-top:1px solid var(--filet)}
+.focus dt{font-weight:600} .focus dd{color:var(--creme-2);font-variant-numeric:tabular-nums}
+
+.reste p{max-width:38em;margin-top:var(--e2);font-size:18px}
+.cartes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;margin-top:var(--e5)}
+.carte{display:flex;flex-direction:column;grid-column:span 5;min-width:0;padding:32px;border-radius:20px;background:var(--surface)}
+.carte.large{grid-column:span 7}
+.carte h3{font-size:22px;letter-spacing:-.02em;font-weight:600}
+.carte p{margin-top:var(--e1);font-size:16px}
+.carte picture{margin-top:auto;padding-top:var(--e5)}
+
+/* ---------- l'île ---------- */
+.ile{padding:var(--e8) 0;background:var(--vert);color:var(--creme)}
+.ile .haut{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--e6) var(--e7);align-items:center}
+.ile figure{min-width:0}
+.ile picture img{display:block;width:100%;height:auto;aspect-ratio:1/.86;object-fit:cover;border-radius:20px}
+.ile figcaption{margin-top:var(--e3);font-size:15px;color:var(--creme-2)}
+.ile .etat{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--e3);font-size:16px}
+.ile .etat b{color:var(--creme);font-variant-numeric:tabular-nums}
+.ile input[type=range]{--accent:var(--feuille);--line:var(--filet)}
+.ile .haut p{margin-top:var(--e3);font-size:17px}
+.regles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--e6) var(--e7);margin-top:var(--e7)}
+.regles dl{margin-top:var(--e2)}
+.regles dl div{display:flex;justify-content:space-between;gap:var(--e3);padding:var(--e2) 0;border-top:1px solid var(--filet)}
+.regles dd{font-variant-numeric:tabular-nums;color:var(--creme-2);text-align:right}
+
+/* ---------- partout ---------- */
+.chez{padding:var(--e9) 0 var(--e8)}
+.chez h2 + p{max-width:36em;margin-top:var(--e3);font-size:18px;color:var(--fg2)}
+.chez .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--e7);align-items:center}
+.tel{max-width:380px;overflow:hidden;border-radius:28px;outline:1px solid var(--line)}
+.tel img{width:100%;height:auto}
+.chez dl{margin-top:var(--e5)}
+.chez dl div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:var(--e1) var(--e4);padding:var(--e3) 0;border-top:1px solid var(--line)}
+.chez dt{font-weight:600} .chez dd{color:var(--fg2)}
+
+/* ---------- questions ---------- */
+.faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--e5) var(--e7);max-width:var(--wrap,1180px);padding-bottom:var(--e8)}
+.faq details,.faq details:last-child{margin:0;padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{align-items:center;min-height:60px;padding:var(--e2) 0;font-size:18px}
+.faq details p{max-width:38em;padding-bottom:var(--e4);color:var(--fg2)}
+
+/* ---------- pour finir ---------- */
+.fin{background:var(--vert);color:var(--creme)}
+.fin .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--e5) var(--e7);align-items:start;padding-top:var(--e8);padding-bottom:var(--e8)}
+.fin p{max-width:24em;font-size:19px} .fin .choix{margin-top:var(--e4)}
+
+@media (max-width:1080px){
+  .ouv .wrap{grid-template-columns:minmax(0,1fr);min-height:0}
+  .pres{max-width:600px}
+  .focus{grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:var(--e6);padding:var(--e6)}
+  .focus dl div{grid-template-columns:minmax(0,1fr);gap:0}
+}
+@media (max-width:1080px){
+  .ouv .wrap{grid-template-columns:minmax(0,1fr);min-height:0}
+  .pres{max-width:600px}
+  .focus{grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:var(--e6);padding:var(--e6)}
+  .focus dl div{grid-template-columns:minmax(0,1fr);gap:0}
+}
+@media (max-width:1080px){
+  .ouv .wrap{grid-template-columns:minmax(0,1fr);min-height:0}
+  .pres{max-width:600px}
+  .focus{grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:var(--e6);padding:var(--e6)}
+  .focus dl div{grid-template-columns:minmax(0,1fr);gap:0}
+}
+@media (max-width:980px){
+  .faq,.tete,.regles,.ile .haut{grid-template-columns:minmax(0,1fr)}
+  .chez .wrap{gap:var(--e4) var(--e5)}
+  .ile figure{order:2}
+  .carte,.carte.large{grid-column:1/-1}
+  .carte picture{max-width:591px}
+  .carte:not(.large) picture{max-width:404px}
+}
+@media (max-width:760px){
+  .ouv .wrap{gap:var(--e5);padding-top:var(--e6);padding-bottom:var(--e5)}
+  .pres p,.tete p,.reste p{font-size:17px} .pres .petit{font-size:15px}
+  .outils,.ile,.chez{padding:var(--e7) 0} .faq{padding-bottom:var(--e7)}
+  .outils h3{font-size:26px} .carte h3{font-size:22px}
+  .semaine,.focus{margin-top:var(--e7)} .regles{margin-top:var(--e6)}
+  .semaine,.focus,.chez .wrap,.fin .wrap{grid-template-columns:minmax(0,1fr)}
+  .focus{gap:var(--e5);padding:var(--e5) 20px;border-radius:20px}
+  .carte{padding:var(--e4) 20px}
+  .tel{display:none} .chez dl div{grid-template-columns:minmax(0,1fr)}
+  .fin .wrap{padding-top:var(--e7);padding-bottom:var(--e7)}
+}
