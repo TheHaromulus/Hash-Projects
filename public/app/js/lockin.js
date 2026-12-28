@@ -37,10 +37,6 @@ function currentModule(){ var b = document.querySelector(".module-btn.active"); 
 function apply(){
     var s = st(), on = !!s.on, root = document.documentElement;
     if (on) root.setAttribute("data-lockin", ""); else root.removeAttribute("data-lockin");
-    var btn = $("lockinBtn");
-    btn.setAttribute("aria-pressed", String(on));
-    btn.textContent = on ? "Lock in : ON" : "Lock in";
-    btn.title = on ? "Revenir au mode normal" : "Activer le mode Lock in";
     $("lockinBar").hidden = !on;
     if (on) {
         var n = streak();
@@ -49,6 +45,7 @@ function apply(){
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = on ? "#000000" : "#1E3A2B";
     if (on && HIDDEN.indexOf(currentModule()) >= 0 && typeof switchModule === "function") switchModule("home");
+    if (window.persoRender) window.persoRender();   // le bouton est dans « Personnaliser »
 }
 function rerender(){
     try { renderHabitsModule(); } catch(e) {}
@@ -70,7 +67,8 @@ function toggle(){
 }
 
 window.lockinApply = function(){ markToday(); apply(); };
-$("lockinBtn").addEventListener("click", toggle);
+window.lockinToggle = toggle;
+window.lockinInfo = function(){ return { on:!!st().on, streak:streak(), total:Object.keys(st().days).length }; };
 $("lockinOff").addEventListener("click", toggle);
 // si l'app reste ouverte après minuit, le nouveau jour compte aussi
 document.addEventListener("visibilitychange", function(){ if (!document.hidden) window.lockinApply(); });

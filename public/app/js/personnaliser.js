@@ -47,7 +47,7 @@ window.hpWeekStart = function(){ return P.weekStart; };
 window.hpPrefs = function(){ return P; };
 window.hpSubjectColor = function(name){ return P.subjectColors[subjectKey(name)] || null; };
 window.hpRgba = rgba;
-window.prefsImport = function(d){ P = norm(d); applyAll(); if (!$("pz-overlay").hidden) renderPanel(); };
+window.prefsImport = function(d){ P = norm(d); applyAll(); renderPanel(); };
 
 var $ = function(id){ return document.getElementById(id); };
 function applyAll(){
@@ -75,10 +75,12 @@ function applyAll(){
 }
 function set(k, v){ P[k] = v; save(); applyAll(); renderPanel(); }
 function toggleIn(listKey, x, on){ var l = P[listKey].filter(function(y){ return y !== x; }); if (!on) l.push(x); set(listKey, l); }
-function move(listKey, x, dir){ var l = P[listKey].slice(), i = l.indexOf(x), j = i + dir; if (j < 0 || j >= l.length) return;
-    l[i] = l[j]; l[j] = x; set(listKey, l); }
+// échange avec le voisin visible (les éléments masqués ne comptent pas)
+function move(listKey, hiddenKey, x, dir){ var l = P[listKey].slice(), v = l.filter(function(y){ return P[hiddenKey].indexOf(y) < 0; }), y = v[v.indexOf(x) + dir];
+    if (!y) return; var i = l.indexOf(x), j = l.indexOf(y); l[i] = y; l[j] = x; set(listKey, l); }
 
-/* ---------- panneau ---------- */
+/* ---------- page « Personnaliser » : une catégorie à la fois ---------- */
+var CATS = { look:"Apparence", tabs:"Onglets", home:"Aujourd'hui", plan:"Planning", lock:"Lock in" }, cat = "look";
 function subjects(){
     var pl = window.plannerExportState ? window.plannerExportState() : { sessions:[] }, seen = {}, out = [];
     (pl.sessions||[]).forEach(function(s){ if (s.kind === "pause") return; var k = subjectKey(s.name); if (!k) return;
@@ -87,73 +89,113 @@ function subjects(){
     return out.sort(function(a,b){ return b.n - a.n; }).slice(0, 24);
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]; }); }
-function seg(name, cur, opts){ return '<div class="pz-seg">'+opts.map(function(o){ return '<button type="button" data-seg="'+name+'" data-v="'+o[0]+'" aria-pressed="'+(String(cur)===String(o[0]))+'">'+o[1]+'</button>'; }).join("")+'</div>'; }
-function orderList(listKey, hiddenKey, labels){
-    var l = P[listKey];
-    return l.map(function(x, i){ var on = P[hiddenKey].indexOf(x) < 0;
-        return '<div class="pz-row'+(on?"":" off")+'"><input type="checkbox" data-hide="'+hiddenKey+'" data-x="'+x+'" '+(on?"checked":"")+' aria-label="Afficher '+labels[x]+'">'+
-            '<span class="t">'+labels[x]+'</span>'+
-            '<button type="button" class="mv" data-mv="'+listKey+'" data-x="'+x+'" data-d="-1" '+(i===0?"disabled":"")+' aria-label="Monter">↑</button>'+
-            '<button type="button" class="mv" data-mv="'+listKey+'" data-x="'+x+'" data-d="1" '+(i===l.length-1?"disabled":"")+' aria-label="Descendre">↓</button></div>';
-    }).join("");
+function on(l){ return function(x){ return P[l].indexOf(x) < 0; }; }
+// une ligne de réglage : ce que c'est à gauche, le choix à droite
+function row(title, hint, ctl){ return '<div class="pf-row"><div class="pf-lab"><h3>'+title+'</h3>'+(hint ? '<p>'+hint+'</p>' : '')+'</div><div class="pf-ctl">'+ctl+'</div></div>'; }
+function seg(name, cur, opts){ return '<div class="pz-seg" role="group">'+opts.map(function(o){ return '<button type="button" data-seg="'+name+'" data-v="'+o[0]+'" aria-pressed="'+(String(cur)===String(o[0]))+'">'+o[1]+'</button>'; }).join("")+'</div>'; }
+function sw(attrs, val, label){ return '<label class="pf-switch"><input type="checkbox" '+attrs+(val?" checked":"")+'><span>'+label+'</span></label>'; }
+function item(listKey, hiddenKey, x, label, i, n){
+    return '<li><span class="t">'+label+'</span>'+(n > 1 ?
+        '<button type="button" class="mv" data-mv="'+listKey+'" data-hk="'+hiddenKey+'" data-x="'+x+'" data-d="-1"'+(i===0?" disabled":"")+' aria-label="Monter '+label+'">↑</button>'+
+        '<button type="button" class="mv" data-mv="'+listKey+'" data-hk="'+hiddenKey+'" data-x="'+x+'" data-d="1"'+(i===n-1?" disabled":"")+' aria-label="Descendre '+label+'">↓</button>' : '')+
+        '<button type="button" class="pf-act" data-vis="'+hiddenKey+'" data-x="'+x+'" data-on="0">Masquer<span class="sr"> '+label+'</span></button></li>';
 }
+function hiddenItem(hiddenKey, x, label){ return '<li class="off"><span class="t">'+label+'</span><button type="button" class="pf-act" data-vis="'+hiddenKey+'" data-x="'+x+'" data-on="1">Afficher<span class="sr"> '+label+'</span></button></li>'; }
+function list(h){ return '<ul class="pf-list">'+h+'</ul>'; }
+
+var VIEW = {
+    look: function(){
+        var cur = (P.accent || "").toLowerCase(), known = COLORS.filter(function(c){ return c[1] === cur; })[0], theme = window.hpTheme(), lock = window.lockinInfo && window.lockinInfo().on;
+        var dots = '<button type="button" class="pf-dot def" data-accent="" title="Vert Fonsai" aria-label="Vert Fonsai" aria-pressed="'+(!cur)+'"></button>'+
+            COLORS.map(function(c){ return '<button type="button" class="pf-dot" style="--c:'+c[1]+'" data-accent="'+c[1]+'" title="'+c[0]+'" aria-label="'+c[0]+'" aria-pressed="'+(cur===c[1])+'"></button>'; }).join("");
+        return (lock ? '<p class="pf-note">Le mode Lock in impose son thème et sa couleur. Tes choix reviennent quand tu le quittes.</p>' : '')+
+            row("Thème", "Auto suit le réglage de ton appareil.", seg("theme", theme, [["auto","Auto"],["light","Clair"],["dark","Sombre"]])+
+                sw('id="pz-oled"', P.oled, "Noir pur en thème sombre"))+
+            row("Couleur", "Boutons, onglet actif et progression.", '<div class="pf-dots">'+dots+'</div><div class="pf-cur"><span>'+(!cur ? "Vert Fonsai" : known ? known[0] : "Couleur libre")+'</span>'+
+                '<label class="pf-pick"><input type="color" id="pz-accentCustom" value="'+(cur || "#2a6049")+'"><span>Choisir une autre couleur</span></label></div>')+
+            row("Taille du texte", "", seg("textSize", P.textSize, [["compact","Petite"],["normal","Normale"],["large","Grande"]]));
+    },
+    tabs: function(){
+        var vis = P.navOrder.filter(on("navHidden")), hid = P.navOrder.filter(function(x){ return !on("navHidden")(x); }), n = vis.length;
+        function li(x, i){ return item("navOrder", "navHidden", x, MODS[x], i, n); }
+        var rev = P.revisions ? '<li><span class="t">Révisions</span></li>' : '';
+        var bar = vis.slice(0, BAR).map(li).join("")+(n < BAR ? rev : ""), more = vis.slice(BAR).map(function(x, i){ return li(x, i + BAR); }).join("")+(n >= BAR ? rev : "");
+        return row("Dans la barre", "Après Aujourd'hui. Quatre onglets au maximum.", bar ? list(bar) : '<p class="pf-none">Aucun onglet.</p>')+
+            row("Dans « Plus »", "Les suivants. Monte-les pour les mettre dans la barre.", more ? list(more) : '<p class="pf-none">Rien ici pour l\'instant.</p>')+
+            (hid.length ? row("Masqués", "Leurs données sont gardées.", list(hid.map(function(x){ return hiddenItem("navHidden", x, MODS[x]); }).join(""))) : '')+
+            row("Révisions", "Matières, chapitres et planning d'examens.", sw('id="pz-rev"', P.revisions, "Utiliser l'onglet Révisions"))+
+            row("Page à l'ouverture", "", '<select id="pz-start" aria-label="Page à l\'ouverture">'+[["home","Aujourd'hui"]].concat(vis.map(function(m){ return [m, MODS[m]]; })).map(function(o){
+                return '<option value="'+o[0]+'"'+(P.start===o[0]?" selected":"")+'>'+o[1]+'</option>'; }).join("")+'</select>');
+    },
+    home: function(){
+        var vis = P.homeOrder.filter(on("homeHidden")), hid = P.homeOrder.filter(function(x){ return !on("homeHidden")(x); });
+        var st = Object.keys(STATS).filter(function(k){ return P.stats[k]; });
+        var mini = '<div class="pf-mini'+(P.showPlan?"":" noplan")+'" aria-hidden="true"><div class="a"><i></i><b></b></div><div class="s">'+(st.map(function(k){ return '<span>'+STATS[k]+'</span>'; }).join("") || "&nbsp;")+'</div>'+
+            '<div class="g">'+(P.showPlan ? '<div class="p">Ta journée</div>' : '')+(vis.length ? '<div class="c">'+vis.map(function(x){ return '<div>'+BLOCKS[x]+'</div>'; }).join("")+'</div>' : '')+'</div></div>';
+        return row("Aperçu", "Ta page Aujourd'hui, en petit.", mini)+
+            row("Ta journée", "Le planning heure par heure.", sw('id="pz-plan"', P.showPlan, "Afficher la journée"))+
+            row("Blocs", "À côté de ta journée, de haut en bas.", list(vis.map(function(x, i){ return item("homeOrder", "homeHidden", x, BLOCKS[x], i, vis.length); }).join("")+
+                hid.map(function(x){ return hiddenItem("homeHidden", x, BLOCKS[x]); }).join("")))+
+            row("Chiffres", "La ligne sous la semaine.", '<div class="pf-sws">'+Object.keys(STATS).map(function(k){ return sw('data-stat="'+k+'"', P.stats[k], STATS[k]); }).join("")+'</div>');
+    },
+    plan: function(){
+        var subs = subjects(), hours = ""; for (var h = 0; h <= 12; h++) hours += '<option value="'+h+'"'+(P.dayStart===h?" selected":"")+'>'+h+' h</option>';
+        return row("Premier jour de la semaine", "", seg("weekStart", P.weekStart, [[1,"Lundi"],[0,"Dimanche"]]))+
+            row("Début de journée", "L'heure affichée en premier.", '<select id="pz-day" aria-label="Début de journée">'+hours+'</select>')+
+            row("Couleur par matière", "La matière est le début du nom d'une séance : « Maths — TD 3 » et « Maths — DM » ont la même couleur.", subs.length ?
+                '<ul class="pf-list pf-subs">'+subs.map(function(s){ var c = P.subjectColors[s.k];
+                    return '<li><label class="pf-pick"><input type="color" data-subj="'+esc(s.k)+'" value="'+(c || "#2a6049")+'"><i style="background:'+(c || "var(--accent)")+'"></i><span class="t">'+esc(s.label)+'</span>'+(c ? "" : '<span class="pf-hint">Choisir</span>')+'</label>'+
+                        (c ? '<button type="button" class="pf-act" data-subjreset="'+esc(s.k)+'">Réinitialiser<span class="sr"> '+esc(s.label)+'</span></button>' : '')+'</li>'; }).join("")+'</ul>'
+                : '<p class="pf-none">Ajoute des séances dans Planning : leurs matières apparaîtront ici.</p>');
+    },
+    lock: function(){
+        var L = window.lockinInfo ? window.lockinInfo() : { on:false, streak:0, total:0 };
+        return '<div class="pf-lock"><div><h3>'+(L.on ? "Tu es en mode Lock in" : "Pour les périodes où tu veux tout donner")+'</h3>'+
+                '<p>'+(L.total ? L.streak+(L.streak > 1 ? " jours d'affilée" : " jour d'affilée")+", "+L.total+" au total." : "Tu l'actives quand tu veux et tu le quittes d'un clic.")+'</p></div>'+
+                '<button type="button" id="pz-lock" class="'+(L.on ? "btn-ghost" : "")+'">'+(L.on ? "Quitter Lock in" : "Activer Lock in")+'</button></div>'+
+            row("Habitudes", "", '<p>Une liste à part, plus exigeante. Ta liste normale t\'attend.</p>')+
+            row("Onglets", "", '<p>Notes et Moyenne disparaissent le temps du mode.</p>')+
+            row("Ambiance", "", '<p>Fond noir, accents orange et ta série de jours en haut de l\'écran.</p>');
+    }
+};
+function page(){ return $("module-perso"); }
 function renderPanel(){
-    var cur = P.accent || "";
-    var sw = '<button type="button" class="pz-def" data-accent="" aria-pressed="'+(!cur)+'">Par défaut</button>' +
-        COLORS.map(function(c){ return '<button type="button" style="--c:'+c[1]+'" data-accent="'+c[1]+'" title="'+c[0]+'" aria-label="'+c[0]+'" aria-pressed="'+(cur.toLowerCase()===c[1])+'"></button>'; }).join("") +
-        '<label class="pz-custom" title="Couleur libre"><input type="color" id="pz-accentCustom" value="'+(cur || "#2a6049")+'"><span>Autre</span></label>';
-    var subs = subjects();
-    var subHtml = subs.length ? subs.map(function(s){ var c = P.subjectColors[s.k];
-        return '<div class="pz-row"><input type="color" class="pz-col" data-subj="'+esc(s.k)+'" value="'+(c || "#8e8e93")+'" aria-label="Couleur de '+esc(s.label)+'">'+
-            '<span class="t">'+esc(s.label)+'</span><span class="m">'+(c ? "" : "par défaut")+'</span>'+
-            (c ? '<button type="button" class="mv" data-subjreset="'+esc(s.k)+'" aria-label="Couleur par défaut">×</button>' : '')+'</div>'; }).join("")
-        : '<div class="hm-empty">Crée des séances : leurs matières apparaîtront ici.</div>';
-    var startOpts = [["home","Aujourd'hui"]].concat(P.navOrder.map(function(m){ return [m, MODS[m]]; }));
-    var hours = []; for (var h = 0; h <= 12; h++) hours.push(h);
-    $("pz-body").innerHTML =
-        '<section class="pz-sec"><h3>Couleur principale</h3><div class="pz-sw">'+sw+'</div>'+
-            '<label class="pz-line"><span>Noir pur en thème sombre <small>(écrans OLED)</small></span><input type="checkbox" id="pz-oled" '+(P.oled?"checked":"")+'></label></section>'+
-        '<section class="pz-sec"><h3>Couleur par matière</h3><p class="hint">La matière, c\'est le début du nom de la séance (avant « — » ou « : »). « Maths — TD 3 » et « Maths — DM » partagent la même couleur.</p>'+subHtml+'</section>'+
-        '<section class="pz-sec"><h3>Onglets</h3><p class="hint">Les 4 premiers sont dans la barre, les autres dans « Plus ». Change l\'ordre avec les flèches.</p>'+orderList("navOrder","navHidden",MODS)+'</section>'+
-        '<section class="pz-sec"><h3>Accueil</h3>'+
-            '<label class="pz-row'+(P.showPlan?"":" off")+'"><input type="checkbox" id="pz-plan" '+(P.showPlan?"checked":"")+'><span class="t">Journée (planning)</span></label>'+
-            orderList("homeOrder","homeHidden",BLOCKS)+
-            '<h3>Stats sous la semaine</h3><div class="pz-chips">'+Object.keys(STATS).map(function(k){
-                return '<label class="pz-chip"><input type="checkbox" data-stat="'+k+'" '+(P.stats[k]?"checked":"")+'> '+STATS[k]+'</label>'; }).join("")+'</div></section>'+
-        '<section class="pz-sec"><h3>Préférences</h3>'+
-            '<div class="pz-line"><span>Page à l\'ouverture</span><select id="pz-start">'+startOpts.map(function(o){ return '<option value="'+o[0]+'"'+(P.start===o[0]?" selected":"")+'>'+o[1]+'</option>'; }).join("")+'</select></div>'+
-            '<div class="pz-line"><span>Premier jour de la semaine</span>'+seg("weekStart", P.weekStart, [[1,"Lundi"],[0,"Dimanche"]])+'</div>'+
-            '<div class="pz-line"><span>Taille du texte</span>'+seg("textSize", P.textSize, [["compact","Compact"],["normal","Normal"],["large","Grand"]])+'</div>'+
-            '<label class="pz-line"><span>Module Révisions <small>(matières, chapitres, planning d\'exams)</small></span><input type="checkbox" id="pz-rev" '+(P.revisions?"checked":"")+'></label>'+
-            '<div class="pz-line"><span>Début de journée par défaut</span><select id="pz-day">'+hours.map(function(h){ return '<option value="'+h+'"'+(P.dayStart===h?" selected":"")+'>'+h+'h</option>'; }).join("")+'</select></div>'+
-        '</section>'+
-        '<button type="button" class="btn-ghost pz-reset" id="pz-reset">Tout remettre par défaut</button>';
+    if (page().hidden) return;
+    // la page est réécrite à chaque choix : on rend le focus clavier au même bouton
+    var a = document.activeElement, key = null;
+    if (a && page().contains(a)) key = a.id ? "#"+a.id : a.tagName.toLowerCase()+Array.prototype.filter.call(a.attributes, function(t){ return t.name.indexOf("data-") === 0 && t.name !== "data-on"; })
+        .map(function(t){ return '['+t.name+'="'+CSS.escape(t.value)+'"]'; }).join("");
+    $("pf-nav").innerHTML = Object.keys(CATS).map(function(k){ return '<button type="button" data-cat="'+k+'"'+(k===cat?' aria-current="true"':'')+'>'+CATS[k]+'</button>'; }).join("");
+    $("pf-title").textContent = CATS[cat];
+    $("pf-body").innerHTML = VIEW[cat]();
+    var b = key && page().querySelector(key);
+    if (b && b.disabled) b = b.parentNode.querySelector(".mv:not(:disabled)");
+    if (b) b.focus({ preventScroll:true });
 }
-function open(){ renderPanel(); $("pz-overlay").hidden = false; }
-function close(){ $("pz-overlay").hidden = true; }
-$("pzBtn").addEventListener("click", open);
-$("pz-close").addEventListener("click", close);
-$("pz-overlay").addEventListener("click", function(e){ if (e.target === this) close(); });
-document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !$("pz-overlay").hidden) close(); });
-$("pz-body").addEventListener("click", function(e){
+window.persoRender = renderPanel;
+$("pzBtn").addEventListener("click", function(){ switchModule("perso"); });
+page().addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b) return; var d = b.dataset;
-    if (d.accent !== undefined) set("accent", d.accent || null);
-    else if (d.mv) move(d.mv, d.x, +d.d);
+    if (d.cat) { cat = d.cat; renderPanel(); }
+    else if (d.accent !== undefined) set("accent", d.accent || null);
+    else if (d.mv) move(d.mv, d.hk, d.x, +d.d);
+    else if (d.vis) toggleIn(d.vis, d.x, d.on === "1");
+    else if (d.seg === "theme") window.hpSetTheme(d.v);
     else if (d.seg) set(d.seg, d.seg === "weekStart" ? +d.v : d.v);
     else if (d.subjreset) { delete P.subjectColors[d.subjreset]; save(); applyAll(); renderPanel(); }
+    else if (b.id === "pz-lock") window.lockinToggle();
     else if (b.id === "pz-reset") { if (confirm("Remettre toute la personnalisation par défaut ?")) { P = norm(null); save(); applyAll(); renderPanel(); } }
 });
-$("pz-body").addEventListener("change", function(e){
+page().addEventListener("change", function(e){
     var t = e.target, d = t.dataset;
-    if (d.hide) toggleIn(d.hide, d.x, t.checked);
-    else if (d.stat) { P.stats[d.stat] = t.checked; set("stats", P.stats); }
+    if (d.stat) { P.stats[d.stat] = t.checked; set("stats", P.stats); }
     else if (d.subj) { P.subjectColors[d.subj] = t.value; save(); applyAll(); renderPanel(); }
     else if (t.id === "pz-accentCustom") set("accent", t.value);
     else if (t.id === "pz-oled") set("oled", t.checked);
     else if (t.id === "pz-plan") set("showPlan", t.checked);
     else if (t.id === "pz-start") set("start", t.value);
     else if (t.id === "pz-day") set("dayStart", +t.value);
-    else if (t.id === "pz-rev") { set("revisions", t.checked); if (window.plannerRender) window.plannerRender(); if (!t.checked && typeof switchModule === "function" && !document.getElementById("module-revisions").hidden) switchModule("home"); }
+    else if (t.id === "pz-rev") { set("revisions", t.checked); if (window.plannerRender) window.plannerRender(); }
 });
 
 applyAll();

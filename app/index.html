@@ -38,7 +38,6 @@
             <button class="module-btn" data-module="revisions" title="Révisions" aria-label="Révisions" data-i18n-title="module.revisions" data-i18n-aria="module.revisions" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5c2.7-1.3 5.3-1.3 8 0v13c-2.7-1.3-5.3-1.3-8 0z"/><path d="M12 6.5c2.7-1.3 5.3-1.3 8 0v13c-2.7-1.3-5.3-1.3-8 0z"/></svg><span class="lbl" data-i18n="module.revisions">Révisions</span></button>
         </div>
         <div class="head-actions">
-            <button class="lock-btn lockin-btn" id="lockinBtn" type="button" aria-pressed="false" title="Activer le mode Lock in">Lock in</button>
             <div class="more-wrap">
                 <button class="lock-btn more-btn" id="moreBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu">Plus</button>
                 <div class="more-menu" id="moreMenu" hidden>
@@ -58,6 +57,18 @@
 
     <!-- ===================== MODULE : RÉVISIONS (perso) ===================== -->
     <div id="module-revisions" hidden><div id="rv-root"></div></div>
+
+    <!-- ===================== PAGE : PERSONNALISER ===================== -->
+    <div id="module-perso" hidden>
+        <div class="pf">
+            <nav class="pf-nav" id="pf-nav" aria-label="Catégories de réglages"></nav>
+            <section class="panel pf-panel" aria-labelledby="pf-title">
+                <h2 id="pf-title"></h2>
+                <div id="pf-body"></div>
+            </section>
+            <div class="pf-foot"><span>Tes choix s'appliquent tout de suite.</span><button type="button" id="pz-reset">Tout remettre par défaut</button></div>
+        </div>
+    </div>
 
     <!-- ===================== MODULE : TÂCHES ===================== -->
     <!-- ===================== MODULE : ACCUEIL ===================== -->
@@ -546,17 +557,6 @@
         <div class="isl-shop" id="isl-shop"></div>
         <div class="pz-line"><span>Lumière</span><div class="pz-seg" id="isl-light" role="group" aria-label="Lumière"></div></div>
         <button type="button" class="btn-ghost" id="isl-grow">Agrandir l'île</button>
-    </div>
-</div>
-
-<div class="hp-overlay" id="pz-overlay" hidden>
-    <div class="hp-modal pz-modal" role="dialog" aria-modal="true" aria-labelledby="pz-title">
-        <div class="hp-head">
-            <h2 id="pz-title">Personnaliser</h2>
-            <button type="button" class="hp-x" id="pz-close" aria-label="Fermer">×</button>
-        </div>
-        <p class="hint">Les changements s'appliquent tout de suite et suivent ton compte sur tes appareils.</p>
-        <div id="pz-body"></div>
     </div>
 </div>
 

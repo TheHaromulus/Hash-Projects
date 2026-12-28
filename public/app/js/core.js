@@ -866,7 +866,8 @@ const MODULE_META = {
     sessions: { title:"module.sessions", label:"module.sessions" },
     carnet: { title:"module.carnet.title", label:"module.carnet" },
     focus: { title:"module.focus", label:"module.focus" },
-    revisions: { title:"module.revisions.title", label:"module.revisions" }
+    revisions: { title:"module.revisions.title", label:"module.revisions" },
+    perso: { title:"header.customize", label:"header.customize" }
 };
 function switchModule(name){
     if (typeof flushNotes === "function") flushNotes();
@@ -879,6 +880,7 @@ function switchModule(name){
     document.getElementById("module-focus").hidden = name !== "focus";
     document.getElementById("module-carnet").hidden = name !== "carnet";
     { const rv = document.getElementById("module-revisions"); if (rv) rv.hidden = name !== "revisions"; }
+    document.getElementById("module-perso").hidden = name !== "perso";
     document.querySelectorAll(".module-btn").forEach(b => b.classList.toggle("active", b.dataset.module === name));
     document.getElementById("page-title").textContent = i18n.t(MODULE_META[name].title);
     document.getElementById("module-home").parentNode.dataset.page = name;   // l'accueil affiche la date, les autres pages non
@@ -887,6 +889,7 @@ function switchModule(name){
     if (name === "notes") renderNotesModule();
     if (name === "home" && window.renderHome) window.renderHome();
     if (name === "revisions" && window.revisionsRender) window.revisionsRender();
+    if (name === "perso" && window.persoRender) window.persoRender();
     window.scrollTo(0, 0);
 }
 document.querySelectorAll(".module-btn").forEach(b => b.addEventListener("click", () => switchModule(b.dataset.module)));
@@ -975,11 +978,12 @@ function applyTheme(t){
     else { delete document.documentElement.dataset.theme; t = "auto"; }
     document.getElementById("themeBtn").textContent = "Thème : " + THEME_LABELS[t];
 }
-function cycleTheme(){
-    let cur = "auto";
-    try { cur = localStorage.getItem(STORAGE_THEME) || "auto"; } catch(e) {}
-    const next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
-    try { localStorage.setItem(STORAGE_THEME, next); } catch(e) {}
-    applyTheme(next);
+function currentTheme(){ try { return localStorage.getItem(STORAGE_THEME) || "auto"; } catch(e) { return "auto"; } }
+function setTheme(t){
+    try { localStorage.setItem(STORAGE_THEME, t); } catch(e) {}
+    applyTheme(t);
+    if (window.persoRender) window.persoRender();
 }
+function cycleTheme(){ const cur = currentTheme(); setTheme(cur === "auto" ? "light" : cur === "light" ? "dark" : "auto"); }
+window.hpTheme = currentTheme; window.hpSetTheme = setTheme;
 try { applyTheme(localStorage.getItem(STORAGE_THEME) || "auto"); } catch(e) { applyTheme("auto"); }
