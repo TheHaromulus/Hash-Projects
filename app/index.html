@@ -146,6 +146,8 @@
 
     <!-- ===================== MODULE : HABITUDES ===================== -->
     <div class="layout" id="module-habits" hidden>
+        <section class="panel dc-wide dc-today" id="dc-today" aria-label="La couleur du jour"></section>
+
         <main class="panel">
             <div class="daynav">
                 <button class="nav-btn" id="day-prev">‹</button>
@@ -225,6 +227,25 @@
                 <p class="hint">Un jour ignoré ne compte ni dans tes taux, ni dans tes séries, et ne casse pas une série en cours.</p>
             </div>
         </aside>
+
+        <section class="panel dc-wide" aria-labelledby="dc-year-title">
+            <div class="section-title">
+                <div class="dc-nav">
+                    <h2 id="dc-year-title" aria-live="polite"></h2>
+                    <button type="button" class="nav-btn" id="dc-prev" aria-label="Année précédente">‹</button>
+                    <button type="button" class="nav-btn" id="dc-next" aria-label="Année suivante">›</button>
+                </div>
+                <span class="count" id="dc-total"></span>
+            </div>
+            <div class="dc-year">
+                <div class="dc-grid" id="dc-grid"></div>
+                <div class="dc-side" id="dc-side">
+                    <div id="dc-pick"></div>
+                    <p class="hint" id="dc-hint"></p>
+                    <ul class="dc-counts" id="dc-counts"></ul>
+                </div>
+            </div>
+        </section>
     </div>
 
     <!-- ===================== MODULE : NOTES ===================== -->
