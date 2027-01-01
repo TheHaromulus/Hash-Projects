@@ -714,7 +714,121 @@ function renderHeatmap(){
         heat.appendChild(col);
     }
 }
+/* ---------- couleur du jour ----------
+   habitState.days[date] = { c: 1 à 5 (très dure → super), t: "commentaire" }, les deux facultatifs.
+   Rangé avec les habitudes : synchronisé et exporté avec elles. */
+const DAY_LEVELS = ["Très dure","Difficile","Moyenne","Bonne","Super"];
+const DAY_NOTE_MAX = 140;
+let pickedDay = null; // case ouverte dans la grille de l'année
+let shownYear = null; // année affichée (null = année en cours)
+function dayEntry(dateStr){ return (habitState.days && habitState.days[dateStr]) || {}; }
+function setDayEntry(dateStr, patch){
+    const e = { ...dayEntry(dateStr), ...patch };
+    if (!e.c) delete e.c;
+    if (!e.t || !e.t.trim()) delete e.t;
+    if (!habitState.days) habitState.days = {};
+    if (e.c || e.t) habitState.days[dateStr] = e; else delete habitState.days[dateStr];
+    saveHabits();
+}
+function longDate(dateStr, year){
+    return parseDate(dateStr).toLocaleDateString("fr-FR", { day:"numeric", month:"long", ...(year ? { year:"numeric" } : {}) }).replace(/^1 /, "1er ");
+}
+function dayQuestion(dateStr){
+    const t = todayStr();
+    if (dateStr === t) return "Comment s'est passée ta journée ?";
+    if (dateStr === addDays(t, -1)) return "Hier, c'était comment ?";
+    return "Le " + longDate(dateStr, dateStr.slice(0, 4) !== t.slice(0, 4)) + ", c'était comment ?";
+}
+// le même petit formulaire sert en haut de page et à côté de la grille
+function renderDayForm(box, dateStr){
+    if (box.dataset.date !== dateStr) {
+        box.dataset.date = dateStr;
+        box.innerHTML = `<h2 class="dc-q">${dayQuestion(dateStr)}</h2>
+            <div class="dc-levels" role="group" aria-label="Couleur de la journée">${DAY_LEVELS.map((n, i) => `<button type="button" data-c="${i + 1}"><i class="dc-${i + 1}"></i>${n}</button>`).join("")}</div>
+            <input class="dc-note" type="text" maxlength="${DAY_NOTE_MAX}" placeholder="Un mot sur ta journée (facultatif)" aria-label="Commentaire sur la journée">`;
+        box.querySelector(".dc-levels").onclick = e => {
+            const b = e.target.closest("button");
+            if (!b) return;
+            const c = +b.dataset.c;
+            setDayEntry(dateStr, { c: dayEntry(dateStr).c === c ? 0 : c }); // recliquer enlève la couleur
+            renderDayColors();
+        };
+        const note = box.querySelector(".dc-note");
+        note.oninput = () => { setDayEntry(dateStr, { t: note.value }); renderDayColors(); };
+        note.onkeydown = e => { if (e.key === "Enter") note.blur(); };
+    }
+    const entry = dayEntry(dateStr), note = box.querySelector(".dc-note");
+    box.querySelectorAll(".dc-levels button").forEach(b => b.setAttribute("aria-pressed", entry.c === +b.dataset.c));
+    if (note !== document.activeElement) note.value = entry.t || "";
+}
+function pickDay(dateStr){
+    pickedDay = dateStr;
+    shownYear = +dateStr.slice(0, 4);
+    renderDayColors();
+    const cell = document.querySelector("#dc-grid .sel");
+    if (cell) cell.focus({ preventScroll:true });
+    document.getElementById("dc-pick").scrollIntoView({ block:"nearest" }); // sur téléphone, le formulaire est sous la grille
+}
+function showYear(y){
+    shownYear = y;
+    pickedDay = null;
+    renderDayColors();
+}
+function renderDayGrid(){
+    const t = todayStr(), thisYear = +t.slice(0, 4), year = Math.min(shownYear || thisYear, thisYear), counts = [0,0,0,0,0];
+    // on peut toujours remonter d'un an, et plus loin s'il y a des jours notés
+    const firstYear = Object.keys(habitState.days || {}).reduce((a, d) => Math.min(a, +d.slice(0, 4)), thisYear - 1);
+    const from = firstYear + "-01-01";
+    const focusDay = pickedDay && +pickedDay.slice(0, 4) === year ? pickedDay : year === thisYear ? t : year + "-12-31";
+    document.getElementById("dc-year-title").textContent = "Ton année " + year;
+    const prev = document.getElementById("dc-prev"), next = document.getElementById("dc-next");
+    prev.disabled = year <= firstYear; prev.onclick = () => showYear(year - 1);
+    next.disabled = year >= thisYear; next.onclick = () => showYear(year + 1);
+    let html = "";
+    for (let d = 1; d <= 31; d++) html += `<span class="dc-d" style="--m:0;--d:${d}">${d === 1 || d % 5 === 0 ? d : ""}</span>`;
+    for (let m = 1; m <= 12; m++) {
+        const first = new Date(year, m - 1, 1);
+        const label = MONTHS[first.getMonth()], ym = first.getFullYear() + "-" + String(first.getMonth() + 1).padStart(2, "0");
+        html += `<span class="dc-m" style="--m:${m};--d:0" title="${label} ${first.getFullYear()}"><b>${label}</b><em>${label[0].toUpperCase()}</em></span>`;
+        for (let d = 1, n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(); d <= n; d++) {
+            const ds = ym + "-" + String(d).padStart(2, "0"), pos = `style="--m:${m};--d:${d}"`;
+            if (ds > t) { html += `<i class="dc-cell future" ${pos}></i>`; continue; }
+            const e = dayEntry(ds);
+            if (e.c) counts[e.c - 1]++;
+            const tip = escapeHtml(longDate(ds, true) + " : " + (e.c ? DAY_LEVELS[e.c - 1] : "pas noté") + (e.t ? ". " + e.t : ""));
+            html += `<button type="button" class="dc-cell${e.c ? " dc-" + e.c : ""}${e.t ? " noted" : ""}${ds === pickedDay ? " sel" : ""}${ds === t ? " now" : ""}" data-day="${ds}" ${pos} tabindex="${ds === focusDay ? 0 : -1}" title="${tip}" aria-label="${tip}"></button>`;
+        }
+    }
+    const grid = document.getElementById("dc-grid");
+    grid.innerHTML = html;
+    grid.onclick = e => { const c = e.target.closest("[data-day]"); if (c) pickDay(c.dataset.day); };
+    grid.onkeydown = e => {
+        const c = e.target.closest("[data-day]"), step = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-1, ArrowDown:1 }[e.key];
+        if (!c || !step) return;
+        e.preventDefault();
+        // d'un jour à l'autre ou d'un mois à l'autre, selon le sens de la grille (mois en colonnes sur téléphone)
+        const months = (e.key === "ArrowUp" || e.key === "ArrowDown") !== matchMedia("(max-width:760px)").matches;
+        let next = addDays(c.dataset.day, step);
+        if (months) {
+            const d = parseDate(c.dataset.day), last = new Date(d.getFullYear(), d.getMonth() + step + 1, 0);
+            next = last.getFullYear() + "-" + String(last.getMonth() + 1).padStart(2, "0") + "-" + String(Math.min(d.getDate(), last.getDate())).padStart(2, "0");
+        }
+        if (next >= from && next <= t) pickDay(next);
+    };
+    const total = counts.reduce((a, b) => a + b, 0);
+    document.getElementById("dc-total").textContent = total ? total + (total > 1 ? " jours notés" : " jour noté") : "";
+    document.getElementById("dc-counts").innerHTML = DAY_LEVELS.map((n, i) => `<li><i class="dc-${i + 1}"></i><span>${n}</span><b>${counts[i]}</b></li>`).reverse().join("");
+    document.getElementById("dc-hint").textContent = pickedDay ? "" : total || year < thisYear ? "Clique sur une case pour la remplir, la changer ou relire ton mot." : "Choisis une couleur pour aujourd'hui : ta première case se remplit ici.";
+}
+function renderDayColors(){
+    renderDayForm(document.getElementById("dc-today"), currentDate);
+    renderDayGrid();
+    const pick = document.getElementById("dc-pick");
+    pick.hidden = !pickedDay;
+    if (pickedDay) renderDayForm(pick, pickedDay);
+}
 function renderHabitsModule(){
+    renderDayColors();
     renderDayNav();
     renderHabitList();
     renderHabitStats();
@@ -939,7 +1053,10 @@ document.getElementById("file-import").addEventListener("change", e => {
             if (!okTasks && !okHabits && !okNotes && !okPlanner && !okFocus && !okCarnet && !okIsland) throw new Error("format invalide");
             if (confirm("Remplacer toutes les données actuelles (tâches, habitudes, notes, séances, carnet, focus et île) par celles du fichier importé ?")) {
                 if (okTasks) { tasks = parsed.tasks; history = Array.isArray(parsed.history) ? parsed.history : []; saveTasks(); }
-                if (okHabits) { habitState = parsed.habits; saveHabits(); if (window.lockinApply) window.lockinApply(); }
+                if (okHabits) {
+                    // une sauvegarde d'avant les couleurs du jour ne les efface pas
+                    if (!parsed.habits.days && habitState.days) parsed.habits.days = habitState.days;
+                    habitState = parsed.habits; saveHabits(); if (window.lockinApply) window.lockinApply(); }
                 if (okNotes) { notesState = normalizeNotes(parsed.notes); saveNotes(); }
                 if (okPlanner && window.plannerImportState) window.plannerImportState(parsed.planner);
                 if (okFocus && window.focusImportState) window.focusImportState(parsed.focus);

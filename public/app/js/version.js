@@ -9,6 +9,11 @@
 (function(){
 "use strict";
 var VERSIONS = [
+    { v:"2.11", date:"2027-01-02", title:"Une couleur par jour", items:[
+        "Dans Habitudes, donne une couleur à ta journée, du rouge (très dure) au vert (super).",
+        "Ajoute un mot sur ta journée si tu veux t'en souvenir.",
+        "Ton année s'affiche case par case, de janvier à décembre : tu vois tes bonnes et tes mauvaises périodes.",
+        "Un oubli ? Clique sur une case passée pour la remplir." ] },
     { v:"2.10", date:"2026-12-28", title:"Personnaliser en pleine page", items:[
         "Personnaliser a sa propre page, rangée en cinq catégories : Apparence, Onglets, Aujourd'hui, Planning et Lock in.",
         "Le mode Lock in s'active maintenant dans Personnaliser.",
